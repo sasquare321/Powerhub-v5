@@ -1,0 +1,4040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>PowerHub — Blueprint</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ════════════════════════════════════════
+   RESET
+════════════════════════════════════════ */
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  /* pure black system */
+  --bg:#050507;
+  --s1:#0a0a0f;
+  --s2:#0f0f16;
+  --s3:#14141e;
+  --b1:#1a1a28;
+  --b2:#222234;
+  --b3:#2e2e48;
+  --t1:#f0f0f8;
+  --t2:#8888aa;
+  --t3:#44445a;
+  --t4:#26263a;
+  /* fonts */
+  --display:'Bebas Neue',sans-serif;
+  --mono:'DM Mono',monospace;
+  --sans:'Instrument Sans',sans-serif;
+  /* 8 module accent colors */
+  --c1:#f5c842;  /* finance    — amber */
+  --c2:#4d9eff;  /* tasks      — electric blue */
+  --c3:#39ff88;  /* health     — neon green */
+  --c4:#ff4444;  /* cctv       — red */
+  --c5:#00e5ff;  /* env        — cyan */
+  --c6:#b06aff;  /* led        — violet */
+  --c7:#ff7a1a;  /* modes      — orange */
+  --c8:#778899;  /* core       — slate */
+}
+
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--t1);
+  font-family:var(--mono);
+  font-size:12px;
+  line-height:1.6;
+  min-height:100vh;
+  overflow-x:hidden;
+  cursor:default;
+}
+
+/* noise grain */
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity:0.03;
+}
+
+/* ════════════════════════════════════════
+   LOCK SCREEN
+════════════════════════════════════════ */
+#admin-lock{
+  position:fixed;inset:0;z-index:5000;
+  background:var(--bg);
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+/* big radial blue glow behind lock — Image 1 energy */
+#admin-lock::before{
+  content:'';position:absolute;
+  width:600px;height:600px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(77,158,255,0.18) 0%,rgba(77,158,255,0.06) 40%,transparent 70%);
+  top:50%;left:50%;transform:translate(-50%,-60%);
+  pointer-events:none;
+  animation:breathe 4s ease-in-out infinite;
+}
+@keyframes breathe{0%,100%{transform:translate(-50%,-60%) scale(1);}50%{transform:translate(-50%,-60%) scale(1.08);}}
+
+.lock-box{
+  position:relative;z-index:1;
+  width:320px;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:0;
+}
+.lock-logo{
+  font-family:var(--display);
+  font-size:52px;letter-spacing:2px;
+  color:#fff;margin-bottom:4px;
+  line-height:1;
+}
+.lock-logo em{color:var(--c5);font-style:normal;}
+.lock-tagline{font-size:9px;letter-spacing:4px;text-transform:uppercase;color:var(--t3);margin-bottom:32px;}
+
+/* mode toggle */
+.lock-mode-toggle{
+  display:flex;gap:0;
+  background:var(--s2);
+  border:1px solid var(--b2);
+  border-radius:12px;padding:4px;
+  margin-bottom:28px;width:100%;
+}
+.lmt-pill{
+  flex:1;padding:8px 10px;border-radius:8px;
+  font-family:var(--mono);font-size:10px;font-weight:500;
+  cursor:pointer;transition:all .2s;color:var(--t3);
+  text-align:center;letter-spacing:.5px;
+}
+.lmt-pill.active{
+  background:var(--b2);color:var(--t1);
+  box-shadow:0 2px 8px rgba(0,0,0,.4);
+}
+
+/* PIN dots */
+.lock-dots{display:flex;justify-content:center;gap:14px;margin-bottom:24px;}
+.lock-dot{
+  width:12px;height:12px;border-radius:50%;
+  border:2px solid var(--b3);
+  transition:all .2s;
+}
+.lock-dot.filled{
+  background:var(--c2);border-color:var(--c2);
+  box-shadow:0 0 10px rgba(77,158,255,.6);
+}
+
+/* numpad */
+.lock-numpad{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:8px;width:100%;margin-bottom:14px;
+}
+.lock-key{
+  height:56px;border-radius:12px;
+  border:1px solid var(--b2);background:var(--s2);
+  font-family:var(--display);font-size:26px;
+  color:var(--t1);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .15s;
+}
+.lock-key:hover{background:var(--b1);border-color:var(--b3);color:var(--c2);}
+.lock-key:active{transform:scale(.94);}
+
+/* member code */
+.member-code-wrap{width:100%;margin-bottom:18px;}
+.member-code-label{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--t3);margin-bottom:10px;text-align:left;}
+.member-code-input{
+  width:100%;background:var(--s2);
+  border:1px solid var(--b2);border-radius:12px;
+  padding:16px;font-family:var(--display);font-size:28px;
+  color:var(--t1);outline:none;text-align:center;letter-spacing:6px;
+  transition:all .2s;
+}
+.member-code-input:focus{
+  border-color:var(--c2);
+  box-shadow:0 0 0 3px rgba(77,158,255,.12),0 0 20px rgba(77,158,255,.08);
+}
+.member-code-hint{font-size:9px;color:var(--t3);margin-top:8px;line-height:1.7;text-align:left;}
+.member-code-hint strong{color:var(--t2);}
+
+.member-login-btn{
+  width:100%;padding:14px;border-radius:12px;
+  background:var(--c2);border:none;
+  color:#000;font-family:var(--display);font-size:20px;
+  letter-spacing:2px;cursor:pointer;
+  transition:all .2s;
+  box-shadow:0 4px 24px rgba(77,158,255,.35);
+}
+.member-login-btn:hover{
+  background:#6ab5ff;
+  box-shadow:0 6px 32px rgba(77,158,255,.5);
+  transform:translateY(-1px);
+}
+.lock-err{font-size:10px;color:var(--c4);min-height:18px;margin-top:4px;text-align:center;}
+
+/* ════════════════════════════════════════
+   HEADER
+════════════════════════════════════════ */
+#hdr{
+  position:sticky;top:0;z-index:200;
+  height:50px;
+  background:rgba(5,5,7,0.96);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--b1);
+  display:flex;align-items:center;
+  padding:0 28px;gap:14px;
+}
+.logo{
+  font-family:var(--display);
+  font-size:22px;letter-spacing:2px;
+  color:#fff;display:flex;align-items:baseline;gap:2px;
+}
+.logo-power{color:#fff;font-family:var(--display);font-size:22px;letter-spacing:1px;}
+.logo-hub-wrap{
+  display:inline-block;
+  background:#ff9000;
+  border-radius:5px;
+  padding:1px 6px 2px 6px;
+  margin-left:3px;
+  line-height:1;
+}
+.logo-hub{
+  color:#000;
+  font-family:var(--display);
+  font-size:22px;letter-spacing:1px;
+  line-height:1;
+}
+.logo-sup{
+  font-family:var(--mono);font-size:7px;
+  color:var(--t3);letter-spacing:2px;
+  text-transform:uppercase;margin-left:8px;
+  vertical-align:super;
+}
+
+/* lock screen logo — big version */
+.lock-logo-power{color:#fff;font-family:var(--display);font-size:52px;letter-spacing:2px;line-height:1;}
+.lock-logo-hub-wrap{
+  display:inline-block;
+  background:#ff9000;
+  border-radius:10px;
+  padding:3px 14px 5px 14px;
+  margin-left:6px;
+  line-height:1;
+  box-shadow:0 0 40px rgba(255,144,0,.35);
+}
+.lock-logo-hub{
+  color:#000;
+  font-family:var(--display);
+  font-size:52px;letter-spacing:2px;
+  line-height:1;
+}
+.hsep{width:1px;height:16px;background:var(--b2);}
+.hstat{font-size:9px;color:var(--t3);display:flex;align-items:center;gap:4px;}
+.hstat b{color:var(--t2);font-weight:500;}
+.hright{margin-left:auto;display:flex;align-items:center;gap:8px;}
+
+/* global progress pill */
+.gpbar{display:flex;align-items:center;gap:8px;}
+.gpt{
+  width:120px;height:4px;
+  background:var(--b1);border-radius:2px;overflow:hidden;
+}
+.gpf{
+  height:100%;
+  background:linear-gradient(90deg,var(--c2),var(--c3));
+  border-radius:2px;transition:width .5s ease;width:0%;
+}
+.gpp{font-size:9px;font-weight:500;color:var(--t2);min-width:28px;font-family:var(--display);font-size:14px;letter-spacing:1px;}
+
+.hbtn{
+  padding:5px 12px;border-radius:7px;
+  font-family:var(--mono);font-size:9px;font-weight:500;
+  cursor:pointer;border:1px solid var(--b2);
+  background:var(--s2);color:var(--t3);
+  letter-spacing:.5px;transition:all .15s;
+}
+.hbtn:hover{background:var(--s3);color:var(--t1);}
+
+/* admin badge */
+.admin-badge{
+  padding:5px 11px;border-radius:8px;
+  font-family:var(--mono);font-size:9px;font-weight:500;
+  cursor:pointer;border:1px solid;transition:all .15s;
+  letter-spacing:.5px;
+}
+.admin-badge.owner{color:var(--c5);border-color:rgba(0,229,255,.25);background:rgba(0,229,255,.07);}
+.admin-badge.owner:hover{background:rgba(0,229,255,.14);}
+.admin-badge.member{color:var(--t3);border-color:var(--b1);background:var(--s2);}
+.admin-badge.member:hover{color:var(--t1);}
+
+/* ════════════════════════════════════════
+   MODULE NAV
+════════════════════════════════════════ */
+#mnav{
+  position:sticky;top:50px;z-index:190;
+  background:rgba(5,5,7,0.97);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--b1);
+  padding:0 28px;
+  display:flex;align-items:center;gap:2px;
+  height:40px;overflow-x:auto;
+}
+#mnav::-webkit-scrollbar{height:0;}
+.np{
+  display:flex;align-items:center;gap:6px;
+  padding:4px 12px;border-radius:6px;
+  font-family:var(--mono);font-size:9.5px;font-weight:500;
+  cursor:pointer;border:1px solid transparent;
+  transition:all .15s;color:var(--t3);
+  white-space:nowrap;text-decoration:none;
+  letter-spacing:.3px;
+}
+.np:hover{color:var(--t1);background:var(--s2);}
+.np.active{color:var(--t1);background:var(--s2);border-color:var(--b2);}
+.np-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+.np-pct{font-family:var(--display);font-size:12px;letter-spacing:1px;opacity:.7;}
+
+/* ════════════════════════════════════════
+   MAIN
+════════════════════════════════════════ */
+#main{
+  padding:40px 28px 100px;
+  max-width:1440px;margin:0 auto;
+  position:relative;z-index:1;
+}
+
+/* ════════════════════════════════════════
+   HERO
+════════════════════════════════════════ */
+#hero{
+  text-align:center;
+  padding:60px 20px 56px;
+  margin-bottom:48px;
+  position:relative;
+}
+/* hero radial glow */
+#hero::before{
+  content:'';position:absolute;
+  width:700px;height:300px;
+  top:0;left:50%;transform:translateX(-50%);
+  background:radial-gradient(ellipse,rgba(77,158,255,.1) 0%,transparent 65%);
+  pointer-events:none;
+}
+.hero-eyebrow{
+  font-size:9px;letter-spacing:4px;text-transform:uppercase;
+  color:var(--t3);margin-bottom:16px;
+  display:flex;align-items:center;justify-content:center;gap:12px;
+}
+.hero-eyebrow::before,.hero-eyebrow::after{content:'';width:28px;height:1px;background:var(--b2);}
+.hero-h{
+  font-family:var(--display);
+  font-size:clamp(60px,10vw,120px);
+  letter-spacing:4px;line-height:1;
+  margin-bottom:20px;
+  background:linear-gradient(180deg,#fff 40%,var(--t3) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hero-chips{
+  display:flex;justify-content:center;flex-wrap:wrap;gap:6px;
+  margin-bottom:40px;
+}
+.hero-chip{
+  padding:5px 13px;border-radius:6px;
+  font-family:var(--mono);font-size:9px;letter-spacing:.5px;
+  font-weight:500;border:1px solid;background:transparent;
+  cursor:pointer;transition:all .15s;text-decoration:none;
+}
+.hero-chip:hover{transform:translateY(-1px);}
+.hero-nums{display:flex;justify-content:center;gap:56px;flex-wrap:wrap;}
+.hero-num{text-align:center;}
+.hero-n{
+  font-family:var(--display);
+  font-size:48px;letter-spacing:2px;
+  display:block;line-height:1;margin-bottom:4px;
+}
+.hero-l{font-size:8px;letter-spacing:3px;text-transform:uppercase;color:var(--t3);}
+
+/* ════════════════════════════════════════
+   MODULE SECTION
+════════════════════════════════════════ */
+.ms{
+  margin-bottom:48px;
+  scroll-margin-top:100px;
+  border-radius:16px;
+  border:1px solid var(--b1);
+  padding:28px 24px 24px;
+  position:relative;
+  overflow:hidden;
+  background:var(--s1);
+}
+/* per-module radial glow — Image 1 energy */
+.ms-glow{
+  position:absolute;
+  width:500px;height:500px;border-radius:50%;
+  pointer-events:none;
+  top:-120px;right:-120px;
+  filter:blur(80px);
+  opacity:0.06;
+  transition:opacity .5s;
+}
+.ms:hover .ms-glow{opacity:0.11;}
+
+/* module section header */
+.sh{
+  display:flex;align-items:flex-start;gap:16px;
+  margin-bottom:20px;padding-bottom:18px;
+  border-bottom:1px solid var(--b1);
+  position:relative;
+}
+/* big ghost number */
+.sh-num{
+  font-family:var(--display);
+  font-size:100px;letter-spacing:-2px;
+  line-height:1;opacity:.04;
+  position:absolute;right:-4px;top:-20px;
+  pointer-events:none;color:#fff;
+}
+.sh-icon{
+  width:48px;height:48px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;flex-shrink:0;border:1px solid;
+}
+.sh-text{flex:1;}
+.sh-tag{
+  font-size:8px;letter-spacing:3px;text-transform:uppercase;
+  margin-bottom:5px;font-weight:500;
+  font-family:var(--mono);
+}
+.sh-title{
+  font-family:var(--display);
+  font-size:32px;letter-spacing:2px;
+  line-height:1;margin-bottom:6px;
+}
+.sh-desc{
+  font-size:11px;color:var(--t3);line-height:1.6;
+  max-width:560px;font-family:var(--sans);
+}
+.sh-meta{
+  display:flex;flex-direction:column;
+  align-items:flex-end;gap:8px;margin-left:auto;
+}
+.sh-actions{display:flex;gap:6px;margin-bottom:2px;}
+.sh-brief-btn{
+  padding:5px 12px;border-radius:6px;
+  font-family:var(--mono);font-size:9px;font-weight:500;
+  cursor:pointer;border:1px solid var(--b2);
+  background:transparent;color:var(--t3);
+  letter-spacing:.5px;transition:all .15s;
+  display:flex;align-items:center;gap:5px;
+}
+.sh-brief-btn:hover{background:var(--s2);color:var(--t1);}
+
+/* progress ring */
+.pring{position:relative;width:52px;height:52px;flex-shrink:0;}
+.pring svg{transform:rotate(-90deg);}
+.pring-bg{fill:none;stroke:var(--b2);stroke-width:3;}
+.pring-fill{
+  fill:none;stroke-width:3;stroke-linecap:round;
+  transition:stroke-dashoffset .6s cubic-bezier(.4,0,.2,1);
+}
+.pring-num{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--display);font-size:13px;letter-spacing:1px;
+}
+.sh-counts{text-align:right;}
+.sh-count-n{font-family:var(--display);font-size:22px;letter-spacing:1px;line-height:1;}
+.sh-count-l{font-size:7.5px;color:var(--t3);letter-spacing:2px;text-transform:uppercase;}
+
+/* row label */
+.rl{
+  font-size:8px;letter-spacing:3px;text-transform:uppercase;
+  color:var(--t3);margin:16px 0 10px;
+  display:flex;align-items:center;gap:8px;
+}
+.rl::after{content:'';flex:1;height:1px;background:var(--b1);}
+
+/* ════════════════════════════════════════
+   CARD GRID
+════════════════════════════════════════ */
+.cg{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(290px,1fr));
+  gap:10px;
+}
+
+/* ════════════════════════════════════════
+   CARD — instrument panel style
+════════════════════════════════════════ */
+.card{
+  background:var(--s2);
+  border:1px solid var(--b1);
+  border-radius:12px;
+  overflow:hidden;
+  position:relative;
+  transition:border-color .2s,box-shadow .25s,transform .25s;
+}
+.card:hover{
+  transform:translateY(-4px) scale(1.012);
+  box-shadow:0 16px 48px rgba(0,0,0,.6),
+             0 0 0 1px var(--hc,transparent),
+             0 0 30px var(--hg,transparent);
+  border-color:var(--hc,var(--b2))!important;
+}
+
+/* thick left accent bar instead of top line */
+.card-accent{
+  position:absolute;left:0;top:0;bottom:0;
+  width:3px;border-radius:3px 0 0 3px;
+}
+
+.card-head{
+  padding:12px 12px 10px 16px;
+  display:flex;align-items:flex-start;gap:10px;
+  border-bottom:1px solid var(--b1);
+}
+.ci-wrap{
+  width:28px;height:28px;border-radius:7px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;flex-shrink:0;border:1px solid;
+  margin-top:1px;
+}
+.ct-wrap{flex:1;min-width:0;}
+.ctitle{
+  font-family:var(--sans);font-size:12.5px;
+  font-weight:600;line-height:1.2;margin-bottom:5px;
+  letter-spacing:-.1px;
+}
+.ctype{
+  display:inline-flex;align-items:center;gap:3px;
+  font-family:var(--mono);font-size:7px;
+  font-weight:500;letter-spacing:2px;
+  text-transform:uppercase;padding:2px 7px;
+  border-radius:4px;border:1px solid;
+}
+
+/* card progress — pill style */
+.cprog{
+  display:flex;flex-direction:column;
+  align-items:flex-end;gap:4px;flex-shrink:0;
+}
+.cpct{
+  font-family:var(--display);
+  font-size:18px;letter-spacing:1px;
+  line-height:1;
+}
+.cbar{
+  width:48px;height:4px;
+  background:var(--b2);border-radius:2px;overflow:hidden;
+}
+.cbarf{height:100%;border-radius:2px;transition:width .3s;}
+
+/* card body — checklist */
+.card-body{padding:8px 12px 8px 16px;}
+
+/* TASK ROW — the whole row fills on check */
+.ti{
+  display:flex;align-items:flex-start;gap:9px;
+  padding:5px 8px;border-radius:6px;
+  cursor:pointer;transition:all .15s;
+  margin-bottom:1px;
+  border:1px solid transparent;
+}
+.ti:hover{background:var(--s3);border-color:var(--b1);}
+.ti.on{
+  background:var(--rc,rgba(77,158,255,.06));
+  border-color:var(--rb,rgba(77,158,255,.15));
+}
+
+/* checkbox — pill style */
+.tck{
+  width:14px;height:14px;border-radius:3px;
+  border:1.5px solid var(--b3);
+  flex-shrink:0;margin-top:2px;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .15s;
+}
+.tck.on{border-color:transparent;}
+.tck.on::after{content:'✓';font-size:9px;font-weight:700;color:#000;}
+.tt{
+  font-family:var(--sans);font-size:10.5px;
+  line-height:1.5;color:var(--t2);
+  flex:1;transition:all .15s;
+}
+.ti.on .tt{text-decoration:line-through;color:var(--t3);}
+.task-av{
+  width:14px;height:14px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:7px;font-weight:700;margin-top:2px;
+}
+
+/* card assigns */
+.card-assigns{
+  display:flex;flex-wrap:wrap;gap:4px;
+  padding:6px 12px 0 16px;
+}
+.assign-chip{
+  display:flex;align-items:center;gap:5px;
+  padding:2px 8px 2px 4px;border-radius:8px;
+  font-family:var(--mono);font-size:8px;
+  border:1px solid var(--b2);background:var(--s1);
+}
+.assign-av{
+  width:15px;height:15px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:7px;font-weight:700;flex-shrink:0;
+}
+.assign-name{color:var(--t2);}
+
+/* dep row */
+.dep-row{padding:4px 12px 6px 16px;display:flex;flex-wrap:wrap;gap:4px;}
+.dep-chip{
+  display:flex;align-items:center;gap:4px;
+  padding:2px 8px;border-radius:6px;
+  font-family:var(--mono);font-size:7.5px;
+  border:1px dashed var(--b2);color:var(--t3);
+}
+
+/* card footer */
+.card-foot{
+  padding:7px 12px 7px 16px;
+  border-top:1px solid var(--b1);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.cf-stat{font-family:var(--mono);font-size:8px;color:var(--t3);}
+.ph-badge{
+  font-family:var(--mono);font-size:7px;
+  padding:2px 7px;border-radius:6px;
+  background:rgba(245,200,66,.06);color:#c4962a;
+  border:1px solid rgba(245,200,66,.15);letter-spacing:.5px;
+}
+.card-edit-btn{
+  width:20px;height:20px;border-radius:4px;
+  border:1px solid var(--b2);background:transparent;
+  color:var(--t3);cursor:pointer;font-size:10px;
+  display:none;align-items:center;justify-content:center;
+  transition:all .12s;
+}
+.card-edit-btn:hover{background:var(--s3);color:var(--t1);}
+body.admin-mode .card-edit-btn{display:flex;}
+/* also show via data attribute in case class timing is off */
+body[data-admin='1'] .card-edit-btn{display:flex;}
+
+/* connections strip */
+.conns{
+  display:flex;flex-wrap:wrap;gap:5px;
+  padding-top:12px;border-top:1px solid var(--b1);margin-top:14px;
+}
+.conn{
+  display:flex;align-items:center;gap:4px;
+  padding:3px 9px 3px 7px;border-radius:6px;
+  font-family:var(--mono);font-size:8px;
+  border:1px solid var(--b1);color:var(--t3);background:var(--s1);
+}
+
+/* ════════════════════════════════════════
+   ADMIN PANEL
+════════════════════════════════════════ */
+#admin-panel{
+  position:fixed;top:0;right:0;bottom:0;width:440px;
+  background:#08080f;border-left:1px solid var(--b2);
+  z-index:3000;transform:translateX(100%);
+  transition:transform .3s cubic-bezier(.4,0,.2,1);
+  overflow-y:auto;display:flex;flex-direction:column;
+}
+#admin-panel.open{transform:translateX(0);box-shadow:-24px 0 80px rgba(0,0,0,.7);}
+#admin-panel::-webkit-scrollbar{width:3px;}
+#admin-panel::-webkit-scrollbar-thumb{background:var(--b2);}
+.ap-head{
+  padding:20px 20px 14px;border-bottom:1px solid var(--b1);
+  position:sticky;top:0;background:#08080f;z-index:10;
+  display:flex;align-items:center;gap:10px;
+}
+.ap-title{
+  font-family:var(--display);font-size:20px;letter-spacing:2px;
+  flex:1;
+}
+.ap-title span{font-family:var(--mono);font-size:10px;color:var(--t3);font-weight:400;margin-left:6px;letter-spacing:.5px;}
+.ap-close{
+  width:26px;height:26px;border-radius:5px;
+  border:1px solid var(--b2);background:transparent;
+  color:var(--t3);cursor:pointer;font-size:13px;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .12s;
+}
+.ap-close:hover{background:var(--s2);color:var(--t1);}
+.ap-tabs{display:flex;padding:0 20px;border-bottom:1px solid var(--b1);}
+.ap-tab{
+  padding:10px 14px;font-family:var(--mono);font-size:9.5px;
+  font-weight:500;cursor:pointer;
+  border-bottom:2px solid transparent;
+  transition:all .15s;color:var(--t3);letter-spacing:.5px;
+}
+.ap-tab.active{color:var(--c5);border-bottom-color:var(--c5);}
+.ap-body{padding:18px 20px;flex:1;}
+.ap-section{margin-bottom:22px;}
+.ap-slabel{
+  font-size:8px;letter-spacing:2.5px;text-transform:uppercase;
+  color:var(--t3);margin-bottom:9px;
+  display:flex;align-items:center;gap:8px;
+}
+.ap-slabel::after{content:'';flex:1;height:1px;background:var(--b1);}
+.ap-field{margin-bottom:9px;}
+.ap-label{font-family:var(--mono);font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--t3);margin-bottom:5px;display:block;}
+.ap-input{
+  width:100%;background:var(--s2);border:1px solid var(--b2);
+  border-radius:7px;padding:8px 11px;
+  font-family:var(--mono);font-size:11px;color:var(--t1);
+  outline:none;transition:border-color .15s;
+}
+.ap-input:focus{border-color:var(--c5);}
+.ap-textarea{
+  width:100%;background:var(--s2);border:1px solid var(--b2);
+  border-radius:7px;padding:8px 11px;
+  font-family:var(--mono);font-size:11px;color:var(--t1);
+  outline:none;resize:vertical;min-height:70px;
+  transition:border-color .15s;
+}
+.ap-textarea:focus{border-color:var(--c5);}
+.ap-select{
+  width:100%;background:var(--s2);border:1px solid var(--b2);
+  border-radius:7px;padding:8px 11px;
+  font-family:var(--mono);font-size:11px;color:var(--t1);
+  outline:none;cursor:pointer;
+}
+.ap-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px;}
+.ap-btn{
+  padding:8px 14px;border-radius:7px;
+  font-family:var(--mono);font-size:9px;
+  font-weight:500;cursor:pointer;border:1px solid;
+  letter-spacing:.5px;transition:all .15s;
+}
+.ap-btn.primary{background:rgba(0,229,255,.08);color:var(--c5);border-color:rgba(0,229,255,.25);}
+.ap-btn.primary:hover{background:rgba(0,229,255,.16);}
+.ap-btn.ghost{background:transparent;color:var(--t3);border-color:var(--b2);}
+.ap-btn.ghost:hover{background:var(--s2);color:var(--t1);}
+.ap-btn.danger{background:rgba(255,68,68,.07);color:var(--c4);border-color:rgba(255,68,68,.2);}
+.ap-btn.danger:hover{background:rgba(255,68,68,.15);}
+
+/* member cards */
+.member-card{
+  background:var(--s2);border:1px solid var(--b1);
+  border-radius:9px;padding:10px 12px;margin-bottom:7px;
+  display:flex;flex-direction:column;gap:8px;
+}
+.member-av{
+  width:30px;height:30px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;flex-shrink:0;
+}
+.member-info{flex:1;}
+.member-name{font-family:var(--sans);font-size:11px;font-weight:600;margin-bottom:1px;}
+.member-role{font-size:8.5px;color:var(--t3);font-family:var(--mono);}
+.member-del{
+  width:20px;height:20px;border-radius:4px;
+  border:1px solid var(--b2);background:transparent;
+  color:var(--t3);cursor:pointer;font-size:9px;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .12s;
+}
+.member-del:hover{background:rgba(255,68,68,.1);color:var(--c4);}
+.code-chip{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 10px;border-radius:7px;
+  background:rgba(0,229,255,.07);border:1px solid rgba(0,229,255,.2);
+  color:var(--c5);font-family:var(--display);
+  font-size:16px;letter-spacing:3px;cursor:pointer;
+  transition:all .15s;
+}
+.code-chip:hover{background:rgba(0,229,255,.15);}
+.code-chip .copy-hint{font-family:var(--mono);font-size:7.5px;color:var(--t3);font-weight:400;letter-spacing:.5px;}
+.regen-btn{
+  padding:3px 8px;border-radius:5px;
+  border:1px solid var(--b2);background:transparent;
+  color:var(--t3);font-family:var(--mono);font-size:7.5px;
+  cursor:pointer;transition:all .12s;letter-spacing:.5px;
+}
+.regen-btn:hover{background:var(--s3);color:var(--t1);}
+.member-code-row{margin-top:5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+
+/* card editor */
+.ec-item{
+  background:var(--s2);border:1px solid var(--b1);
+  border-radius:8px;padding:9px 12px;margin-bottom:5px;
+  cursor:pointer;transition:all .15s;
+  display:flex;align-items:center;gap:10px;
+}
+.ec-item:hover{border-color:var(--b2);background:var(--s3);}
+.ec-icon{font-size:14px;flex-shrink:0;}
+.ec-info{flex:1;min-width:0;}
+.ec-title{font-family:var(--sans);font-size:11px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ec-meta{font-family:var(--mono);font-size:7.5px;color:var(--t3);margin-top:1px;}
+.ec-arr{color:var(--t3);font-size:11px;}
+
+/* ════════════════════════════════════════
+   CARD EDITOR MODAL
+════════════════════════════════════════ */
+#card-editor{
+  position:fixed;inset:0;
+  background:rgba(5,5,7,.9);backdrop-filter:blur(20px);
+  z-index:4000;display:none;
+  align-items:center;justify-content:center;padding:20px;
+}
+#card-editor.open{display:flex;}
+.ce-box{
+  background:#0a0a10;border:1px solid var(--b2);
+  border-radius:14px;width:100%;max-width:580px;
+  max-height:88vh;overflow-y:auto;
+  display:flex;flex-direction:column;
+}
+.ce-box::-webkit-scrollbar{width:3px;}
+.ce-box::-webkit-scrollbar-thumb{background:var(--b2);}
+.ce-head{
+  padding:16px 18px 12px;border-bottom:1px solid var(--b1);
+  display:flex;align-items:center;gap:10px;
+  position:sticky;top:0;background:#0a0a10;z-index:5;
+}
+.ce-mod-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.ce-title{font-family:var(--display);font-size:18px;letter-spacing:2px;flex:1;}
+.ce-body{padding:16px 18px;}
+.te-row{
+  display:flex;align-items:center;gap:7px;
+  padding:4px 0;border-bottom:1px solid var(--b1);
+}
+.te-num{font-family:var(--mono);font-size:8px;color:var(--t3);min-width:18px;}
+.te-inp{
+  flex:1;background:transparent;border:none;
+  font-family:var(--sans);font-size:10.5px;
+  color:var(--t2);outline:none;padding:2px 0;
+}
+.te-inp:focus{color:var(--t1);}
+.te-asel{
+  background:var(--s2);border:1px solid var(--b1);
+  border-radius:4px;padding:2px 6px;
+  font-family:var(--mono);font-size:8px;
+  color:var(--t3);outline:none;cursor:pointer;max-width:88px;
+}
+.te-del{
+  width:18px;height:18px;border-radius:3px;border:none;
+  background:transparent;color:var(--t3);cursor:pointer;
+  font-size:10px;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;transition:all .1s;
+}
+.te-del:hover{background:rgba(255,68,68,.1);color:var(--c4);}
+.add-task-row{display:flex;gap:7px;margin-top:8px;}
+.add-task-inp{
+  flex:1;background:var(--s2);border:1px solid var(--b2);
+  border-radius:6px;padding:7px 10px;
+  font-family:var(--sans);font-size:10.5px;color:var(--t1);outline:none;
+}
+.add-task-inp:focus{border-color:var(--c5);}
+.add-task-btn{
+  padding:7px 12px;border-radius:6px;
+  border:1px solid rgba(0,229,255,.25);
+  background:rgba(0,229,255,.07);color:var(--c5);
+  font-family:var(--mono);font-size:9px;cursor:pointer;
+  transition:all .15s;
+}
+.add-task-btn:hover{background:rgba(0,229,255,.15);}
+
+/* ════════════════════════════════════════
+   BRIEF PAGE
+════════════════════════════════════════ */
+#brief-page{
+  position:fixed;inset:0;background:var(--bg);z-index:2000;
+  transform:translateX(100%);
+  transition:transform .35s cubic-bezier(.4,0,.2,1);
+  overflow-y:auto;display:flex;flex-direction:column;
+}
+#brief-page.open{transform:translateX(0);}
+#brief-page::-webkit-scrollbar{width:4px;}
+#brief-page::-webkit-scrollbar-thumb{background:var(--b2);}
+
+.bp-hdr{
+  padding:18px 36px;border-bottom:1px solid var(--b1);
+  display:flex;align-items:center;gap:14px;
+  position:sticky;top:0;
+  background:rgba(5,5,7,.97);backdrop-filter:blur(16px);z-index:10;
+}
+.bp-back{
+  width:30px;height:30px;border-radius:7px;
+  border:1px solid var(--b2);background:transparent;
+  color:var(--t3);cursor:pointer;font-size:15px;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .12s;flex-shrink:0;
+}
+.bp-back:hover{background:var(--s2);color:var(--t1);}
+.bp-hicon{font-size:20px;}
+.bp-htitle{font-family:var(--display);font-size:24px;letter-spacing:2px;flex:1;}
+.bp-htag{font-family:var(--mono);font-size:8px;letter-spacing:2px;text-transform:uppercase;}
+
+.bp-body{padding:40px 36px 80px;max-width:820px;margin:0 auto;width:100%;}
+
+/* module glow on brief page */
+.bp-glow{
+  position:fixed;width:600px;height:400px;border-radius:50%;
+  top:0;left:50%;transform:translateX(-50%);
+  filter:blur(100px);opacity:.05;pointer-events:none;z-index:0;
+}
+.bp-body{position:relative;z-index:1;}
+
+.bp-intro{
+  border-left:3px solid;border-radius:0 10px 10px 0;
+  background:var(--s1);padding:18px 20px;margin-bottom:28px;
+}
+.bp-intro p{
+  font-family:var(--sans);font-size:13px;
+  color:var(--t2);line-height:1.8;
+}
+.bp-intro strong{color:var(--t1);font-weight:600;}
+.bp-section{margin-bottom:32px;}
+.bp-slabel{
+  font-family:var(--mono);font-size:8px;letter-spacing:3px;
+  text-transform:uppercase;color:var(--t3);
+  margin-bottom:12px;display:flex;align-items:center;gap:10px;
+}
+.bp-slabel::after{content:'';flex:1;height:1px;background:var(--b1);}
+.explain-box{
+  background:var(--s1);border:1px solid var(--b1);
+  border-radius:12px;overflow:hidden;margin-bottom:10px;
+}
+.explain-label{
+  padding:9px 14px 7px;border-bottom:1px solid var(--b1);
+  font-family:var(--mono);font-size:8px;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--t3);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.explain-ta{
+  width:100%;background:transparent;border:none;
+  padding:14px;font-family:var(--sans);font-size:13px;
+  color:var(--t2);outline:none;resize:none;min-height:100px;line-height:1.8;
+}
+.explain-ta::placeholder{color:var(--t4);}
+
+/* parse button — big, prominent */
+.bp-parse-btn{
+  width:100%;padding:14px;border-radius:10px;
+  border:1px dashed var(--c5);
+  background:rgba(0,229,255,.04);color:var(--c5);
+  font-family:var(--display);font-size:18px;letter-spacing:3px;
+  cursor:pointer;transition:all .25s;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+}
+.bp-parse-btn:hover{
+  background:rgba(0,229,255,.1);
+  box-shadow:0 0 24px rgba(0,229,255,.12);
+}
+
+.bp-result{
+  background:var(--s2);border:1px solid var(--b2);
+  border-radius:10px;padding:14px 16px;margin-top:10px;
+  animation:fadeUp .2s ease;
+}
+.bp-rt{
+  display:flex;align-items:flex-start;gap:8px;
+  padding:5px 0;border-bottom:1px solid var(--b1);
+}
+.bp-rt:last-child{border-bottom:none;}
+.bp-rt-n{font-family:var(--mono);font-size:8px;color:var(--t3);min-width:18px;margin-top:3px;}
+.bp-rt-t{font-family:var(--sans);font-size:10.5px;color:var(--t2);line-height:1.5;flex:1;}
+.bp-rt-add{
+  width:20px;height:20px;border-radius:4px;
+  border:1px solid var(--b2);background:transparent;
+  color:var(--t3);cursor:pointer;font-size:11px;
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  transition:all .12s;margin-top:1px;
+}
+.bp-rt-add:hover{background:rgba(0,229,255,.1);color:var(--c5);border-color:rgba(0,229,255,.3);}
+.bp-rt-add.added{background:rgba(57,255,136,.1);color:var(--c3);border-color:rgba(57,255,136,.3);}
+
+.bp-cards-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+  gap:8px;margin-top:8px;
+}
+.bp-card-pill{
+  background:var(--s2);border:1px solid var(--b1);
+  border-radius:9px;padding:10px 12px;
+  cursor:pointer;transition:all .15s;border-left:3px solid;
+}
+.bp-card-pill:hover{background:var(--s3);transform:translateY(-1px);}
+.bp-card-pill-title{font-family:var(--sans);font-size:10.5px;font-weight:500;margin-bottom:2px;}
+.bp-card-pill-meta{font-family:var(--mono);font-size:7.5px;color:var(--t3);}
+.bp-card-pill-pct{font-family:var(--display);font-size:16px;letter-spacing:1px;margin-top:5px;}
+
+/* ════════════════════════════════════════
+   SIDEBAR
+════════════════════════════════════════ */
+#sb{
+  position:fixed;right:0;top:90px;bottom:20px;width:186px;
+  background:rgba(5,5,7,.98);border-left:1px solid var(--b1);
+  padding:14px 12px;overflow-y:auto;z-index:180;
+  transform:translateX(100%);
+  transition:transform .3s cubic-bezier(.4,0,.2,1);
+}
+#sb.open{transform:translateX(0);}
+#sb::-webkit-scrollbar{width:2px;}
+#sb::-webkit-scrollbar-thumb{background:var(--b1);}
+.sb-h{font-family:var(--display);font-size:16px;letter-spacing:2px;margin-bottom:12px;}
+.sb-row{margin-bottom:9px;}
+.sb-name{font-family:var(--mono);font-size:7.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--t3);margin-bottom:3px;display:flex;align-items:center;gap:5px;}
+.sb-d{width:5px;height:5px;border-radius:50%;}
+.sb-tr{height:3px;background:var(--b1);border-radius:2px;overflow:hidden;margin-bottom:2px;}
+.sb-tf{height:100%;border-radius:2px;transition:width .4s;}
+.sb-p{font-family:var(--display);font-size:14px;letter-spacing:1px;color:var(--t2);}
+
+#sbt{
+  position:fixed;right:16px;bottom:56px;z-index:300;
+  width:38px;height:38px;border-radius:10px;
+  background:var(--c5);color:#000;border:none;
+  cursor:pointer;font-size:14px;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 16px rgba(0,229,255,.3);
+  transition:all .2s;
+}
+#sbt:hover{transform:scale(1.08);}
+
+#expbtn{
+  position:fixed;left:16px;bottom:16px;z-index:300;
+  padding:6px 12px;border-radius:7px;
+  background:var(--s1);border:1px solid var(--b1);
+  color:var(--t3);font-family:var(--mono);
+  font-size:8.5px;font-weight:500;cursor:pointer;
+  letter-spacing:.5px;transition:all .2s;
+}
+#expbtn:hover{background:var(--s2);color:var(--t1);}
+
+/* ════════════════════════════════════════
+   ANIMATIONS
+════════════════════════════════════════ */
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+@keyframes spin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px);}to{opacity:1;transform:translateX(0);}}
+
+.ms{animation:fadeUp .5s ease both;}
+.ms:nth-child(1){animation-delay:.04s;}
+.ms:nth-child(2){animation-delay:.08s;}
+.ms:nth-child(3){animation-delay:.12s;}
+.ms:nth-child(4){animation-delay:.16s;}
+.ms:nth-child(5){animation-delay:.20s;}
+.ms:nth-child(6){animation-delay:.24s;}
+.ms:nth-child(7){animation-delay:.28s;}
+.ms:nth-child(8){animation-delay:.32s;}
+.card{animation:fadeUp .3s ease both;}
+
+@media(max-width:860px){
+  #main{padding:20px 14px 80px;}
+  #hdr,#mnav{padding:0 14px;}
+  .cg{grid-template-columns:1fr;}
+  .sh{flex-wrap:wrap;}
+  .sh-meta{margin-left:0;flex-direction:row;}
+}
+
+/* ════════════════════════════════════════
+   MISSION CONTROL
+════════════════════════════════════════ */
+#mission-control{
+  margin-bottom:48px;
+  display:flex;flex-direction:column;gap:16px;
+}
+
+/* TOP ROW */
+.mc-top{
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:12px;
+}
+.mc-identity{display:flex;align-items:center;gap:12px;}
+.mc-avatar{
+  width:48px;height:48px;border-radius:12px;
+  background:linear-gradient(135deg,#ff9000,#ff6000);
+  color:#000;font-family:var(--display);font-size:18px;
+  letter-spacing:1px;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 20px rgba(255,144,0,.35);flex-shrink:0;
+}
+.mc-name{font-family:var(--display);font-size:22px;letter-spacing:2px;line-height:1;}
+.mc-role{font-family:var(--mono);font-size:8px;color:var(--t3);letter-spacing:1.5px;margin-top:3px;}
+
+.mc-stats-row{display:flex;gap:8px;flex-wrap:wrap;}
+.mc-stat-pill{
+  display:flex;align-items:center;gap:10px;
+  background:var(--s2);border:1px solid var(--b1);
+  border-radius:10px;padding:10px 14px;
+  min-width:90px;
+}
+.mc-stat-icon{font-size:18px;line-height:1;}
+.mc-stat-val{
+  font-family:var(--display);font-size:22px;
+  letter-spacing:1px;line-height:1;
+}
+.mc-stat-lbl{
+  font-family:var(--mono);font-size:7px;
+  color:var(--t3);letter-spacing:2px;margin-top:2px;
+}
+
+/* OVERALL PROGRESS */
+.mc-overall{
+  background:var(--s1);border:1px solid var(--b1);
+  border-radius:14px;padding:18px 20px;
+}
+.mc-overall-head{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:10px;
+}
+.mc-overall-label{
+  font-family:var(--mono);font-size:8px;
+  letter-spacing:3px;text-transform:uppercase;color:var(--t3);
+}
+.mc-overall-pct{
+  font-family:var(--display);font-size:28px;
+  letter-spacing:2px;color:#fff;
+}
+.mc-overall-track{
+  height:12px;background:var(--b1);border-radius:6px;
+  overflow:hidden;position:relative;margin-bottom:10px;
+}
+.mc-overall-fill{
+  height:100%;border-radius:6px;width:0%;
+  background:linear-gradient(90deg,var(--c2),var(--c3),var(--c5));
+  background-size:200% 100%;
+  transition:width .8s cubic-bezier(.4,0,.2,1);
+  animation:shimmer-bar 3s linear infinite;
+  position:relative;
+}
+.mc-overall-glow{
+  position:absolute;top:0;left:0;height:100%;width:0%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);
+  border-radius:6px;pointer-events:none;
+  animation:glow-sweep 2s ease-in-out infinite;
+}
+@keyframes shimmer-bar{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
+@keyframes glow-sweep{0%{transform:translateX(-100%);}100%{transform:translateX(500px);}}
+.mc-level-row{display:flex;align-items:center;justify-content:space-between;}
+.mc-level-lbl{
+  font-family:var(--display);font-size:14px;letter-spacing:2px;
+  color:var(--c5);
+}
+.mc-level-next{font-family:var(--mono);font-size:8px;color:var(--t3);}
+
+/* MODULE GAUGES GRID */
+.mc-gauges{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+}
+@media(max-width:860px){.mc-gauges{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:480px){.mc-gauges{grid-template-columns:repeat(2,1fr);}}
+
+.gauge-card{
+  background:var(--s1);border:1px solid var(--b1);
+  border-radius:14px;padding:16px 14px 14px;
+  display:flex;flex-direction:column;align-items:center;
+  cursor:pointer;transition:all .2s;position:relative;
+  overflow:hidden;
+}
+.gauge-card:hover{
+  border-color:var(--gc,var(--b2));
+  transform:translateY(-3px);
+  box-shadow:0 12px 36px rgba(0,0,0,.5),0 0 20px var(--gg,transparent);
+}
+.gauge-card::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% 0%,var(--gt,transparent) 0%,transparent 65%);
+  pointer-events:none;
+  opacity:0;transition:opacity .3s;
+}
+.gauge-card:hover::before{opacity:1;}
+
+.gauge-svg-wrap{position:relative;width:90px;height:90px;margin-bottom:10px;}
+.gauge-svg-wrap svg{transform:rotate(-90deg);}
+.gauge-bg{fill:none;stroke:var(--b2);stroke-width:7;stroke-linecap:round;}
+.gauge-fill{fill:none;stroke-width:7;stroke-linecap:round;
+  transition:stroke-dashoffset .8s cubic-bezier(.4,0,.2,1);}
+.gauge-center{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+.gauge-pct{font-family:var(--display);font-size:20px;letter-spacing:1px;line-height:1;}
+.gauge-icon{font-size:10px;margin-top:1px;}
+.gauge-icon-big{font-size:22px;margin-bottom:2px;line-height:1;}
+.gauge-title{
+  font-family:var(--display);font-size:13px;letter-spacing:1.5px;
+  text-align:center;line-height:1.2;margin-bottom:4px;
+}
+.gauge-sub{
+  font-family:var(--mono);font-size:7.5px;color:var(--t3);
+  text-align:center;letter-spacing:.5px;
+}
+
+/* level pip dots under gauge */
+.gauge-pips{display:flex;gap:3px;margin-top:6px;}
+.gauge-pip{width:6px;height:6px;border-radius:50%;background:var(--b2);transition:all .3s;}
+.gauge-pip.lit{box-shadow:0 0 6px var(--gc);}
+
+/* BOTTOM ROW */
+.mc-bottom{
+  display:grid;grid-template-columns:280px 1fr;gap:12px;
+}
+@media(max-width:860px){.mc-bottom{grid-template-columns:1fr;}}
+
+.mc-section-label{
+  font-family:var(--mono);font-size:8px;letter-spacing:3px;
+  text-transform:uppercase;color:var(--t3);
+  margin-bottom:12px;display:flex;align-items:center;gap:8px;
+}
+.mc-section-label::after{content:'';flex:1;height:1px;background:var(--b1);}
+
+.mc-radar-wrap{
+  background:var(--s1);border:1px solid var(--b1);
+  border-radius:14px;padding:16px 14px;
+  display:flex;flex-direction:column;align-items:center;
+}
+#radar-canvas{max-width:100%;}
+
+/* ACHIEVEMENTS */
+.mc-achievements-wrap{
+  background:var(--s1);border:1px solid var(--b1);
+  border-radius:14px;padding:16px 14px;
+}
+.mc-badges-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+  gap:8px;
+}
+.badge-card{
+  background:var(--s2);border:1px solid var(--b1);
+  border-radius:10px;padding:10px 12px;
+  display:flex;align-items:center;gap:10px;
+  transition:all .2s;
+}
+.badge-card.unlocked{border-color:var(--bc,var(--b2));}
+.badge-card.locked{opacity:.35;filter:grayscale(1);}
+.badge-icon{font-size:22px;flex-shrink:0;line-height:1;}
+.badge-info{}
+.badge-name{
+  font-family:var(--display);font-size:13px;
+  letter-spacing:1px;line-height:1;margin-bottom:2px;
+}
+.badge-desc{font-family:var(--mono);font-size:7.5px;color:var(--t3);line-height:1.4;}
+
+/* ACHIEVEMENT POPUP TOAST */
+.achievement-toast{
+  position:fixed;top:70px;right:20px;z-index:9000;
+  background:#0a0a10;border:1px solid;
+  border-radius:12px;padding:14px 16px;
+  display:flex;align-items:center;gap:12px;
+  box-shadow:0 8px 32px rgba(0,0,0,.6);
+  transform:translateX(120%);
+  transition:transform .4s cubic-bezier(.34,1.56,.64,1);
+  max-width:280px;
+}
+.achievement-toast.show{transform:translateX(0);}
+.at-icon{font-size:28px;line-height:1;flex-shrink:0;}
+.at-text{}
+.at-label{font-family:var(--mono);font-size:8px;letter-spacing:2px;color:var(--t3);margin-bottom:3px;}
+.at-name{font-family:var(--display);font-size:16px;letter-spacing:1px;}
+.at-desc{font-family:var(--mono);font-size:8.5px;color:var(--t2);margin-top:2px;}
+
+/* XP POPUP */
+.xp-pop{
+  position:fixed;z-index:9001;
+  font-family:var(--display);font-size:18px;letter-spacing:2px;
+  color:var(--c3);pointer-events:none;
+  animation:xp-fly 1.2s ease forwards;
+}
+@keyframes xp-fly{
+  0%{opacity:1;transform:translateY(0) scale(1);}
+  60%{opacity:1;transform:translateY(-40px) scale(1.1);}
+  100%{opacity:0;transform:translateY(-80px) scale(.8);}
+}
+
+/* ════════ SQUAD WAR ZONE ════════ */
+.squad-zone{
+  background:var(--s1);border:1px solid var(--b1);
+  border-radius:14px;padding:18px 20px;
+  margin-bottom:12px;
+  position:relative;overflow:hidden;
+}
+.squad-zone::before{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(255,255,255,.008) 3px,rgba(255,255,255,.008) 4px);
+  pointer-events:none;
+}
+.sz-label{
+  font-family:var(--mono);font-size:8px;letter-spacing:3px;
+  text-transform:uppercase;color:var(--t3);
+  margin-bottom:14px;display:flex;align-items:center;gap:10px;
+}
+.sz-label::after{content:'';flex:1;height:1px;background:var(--b1);}
+
+/* Fighter row */
+.fighter{
+  display:grid;grid-template-columns:52px 1fr 90px;
+  align-items:center;gap:16px;
+  padding:14px 16px;margin-bottom:8px;
+  background:var(--bg);
+  border:1px solid var(--b1);
+  border-left:3px solid var(--fc,var(--b2));
+  border-radius:0 10px 10px 0;
+  position:relative;overflow:hidden;
+  transition:box-shadow .2s,border-color .2s;
+  cursor:default;
+}
+.fighter.top{
+  border-left-color:var(--fc);
+  box-shadow:0 0 28px var(--fg,transparent),inset 1px 0 0 var(--fc);
+}
+.fighter::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:120px;
+  background:linear-gradient(90deg,var(--fc,transparent),transparent);
+  opacity:.06;pointer-events:none;
+}
+
+/* rank number */
+.f-rank{
+  font-family:var(--display);font-size:48px;letter-spacing:-3px;
+  line-height:1;color:var(--fc,var(--t4));
+  text-align:center;opacity:.35;
+  transition:opacity .2s;
+}
+.fighter.top .f-rank{opacity:1;}
+
+/* info block */
+.f-info{}
+.f-name{
+  font-family:var(--display);
+  font-size:28px;letter-spacing:3px;line-height:1;
+  color:var(--fc,var(--t1));margin-bottom:7px;
+  display:flex;align-items:center;gap:8px;
+}
+.f-crown{
+  font-size:14px;
+  filter:drop-shadow(0 0 8px #f5c842);
+  animation:f-bob 1.6s ease-in-out infinite;
+}
+@keyframes f-bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
+.f-track{height:5px;background:var(--b1);border-radius:3px;overflow:hidden;margin-bottom:6px;}
+.f-fill{
+  height:100%;border-radius:3px;
+  background:var(--fc,var(--t3));
+  transition:width .9s cubic-bezier(.4,0,.2,1);
+  position:relative;
+}
+.f-fill::after{
+  content:'';position:absolute;right:0;top:0;bottom:0;width:20px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.5));
+  animation:f-shine 1.8s ease-in-out infinite;
+}
+@keyframes f-shine{0%,100%{opacity:0;}50%{opacity:1;}}
+.f-meta{
+  font-family:var(--mono);font-size:8px;color:var(--t3);
+  letter-spacing:.5px;display:flex;gap:10px;
+}
+.f-done{font-size:9px;color:var(--fc);}
+
+/* right score block */
+.f-score{text-align:right;}
+.f-xp{
+  font-family:var(--display);font-size:36px;
+  letter-spacing:1px;line-height:1;color:var(--fc,var(--t1));
+}
+.f-xp-lbl{
+  font-family:var(--mono);font-size:7px;
+  color:var(--t3);letter-spacing:2px;text-align:right;margin-top:2px;
+}
+.f-pct{
+  font-family:var(--mono);font-size:9px;
+  color:var(--t2);text-align:right;margin-top:3px;
+}
+
+/* taunt */
+.squad-taunt{
+  border:1px dashed rgba(255,144,0,.25);
+  border-radius:8px;padding:9px 14px;margin-top:4px;
+  font-family:var(--mono);font-size:9.5px;
+  color:#ff9000;text-align:center;letter-spacing:.3px;
+  line-height:1.5;
+}
+
+/* mod battle */
+.mod-battle-zone{
+  background:var(--s1);border:1px solid var(--b1);
+  border-radius:14px;padding:16px 18px;margin-bottom:12px;
+}
+.mb-title{
+  font-family:var(--mono);font-size:8px;letter-spacing:3px;
+  text-transform:uppercase;color:var(--t3);
+  margin-bottom:14px;display:flex;align-items:center;gap:10px;
+}
+.mb-title::after{content:'';flex:1;height:1px;background:var(--b1);}
+.mb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;}
+.mb-row{
+  background:var(--bg);border:1px solid var(--b1);
+  border-radius:8px;padding:10px 12px;
+}
+.mb-mod-name{
+  font-family:var(--display);font-size:13px;letter-spacing:1px;
+  margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;
+}
+.mb-battle-bar{
+  height:8px;background:var(--b1);border-radius:4px;
+  overflow:hidden;display:flex;margin-bottom:5px;
+}
+.mb-left{height:100%;transition:width .7s ease;border-radius:4px 0 0 4px;}
+.mb-right{height:100%;transition:width .7s ease;border-radius:0 4px 4px 0;margin-left:auto;}
+.mb-names{
+  display:flex;justify-content:space-between;
+  font-family:var(--mono);font-size:7.5px;
+}
+
+/* mc-bottom unchanged layout */
+.mc-bottom{
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;
+}
+@media(max-width:860px){.mc-bottom{grid-template-columns:1fr;}}
+.mc-achievements-wrap{
+  background:var(--s1);border:1px solid var(--b1);
+  border-radius:14px;padding:16px 18px;
+}
+.mc-badges-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;}
+
+/* badge cards */
+.badge-card{background:var(--s2);border:1px solid var(--b1);border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:10px;transition:all .2s;}
+.badge-card.unlocked{border-color:var(--bc,var(--b2));box-shadow:0 0 10px var(--bs,transparent);}
+.badge-card.locked{opacity:.25;filter:grayscale(1);}
+.badge-icon{font-size:22px;flex-shrink:0;line-height:1;}
+.badge-name{font-family:var(--display);font-size:14px;letter-spacing:1px;line-height:1;margin-bottom:2px;}
+.badge-desc{font-family:var(--mono);font-size:7.5px;color:var(--t3);line-height:1.4;}
+
+/* overtake toast */
+.overtake-toast{
+  position:fixed;bottom:80px;left:50%;
+  transform:translateX(-50%) translateY(120px);
+  z-index:9002;background:#06060e;
+  border:1px solid #ff9000;border-radius:10px;
+  padding:12px 28px;
+  font-family:var(--display);font-size:22px;letter-spacing:3px;
+  color:#ff9000;text-align:center;white-space:nowrap;
+  box-shadow:0 0 40px rgba(255,144,0,.25);
+  transition:transform .5s cubic-bezier(.34,1.56,.64,1);
+}
+.overtake-toast.show{transform:translateX(-50%) translateY(0);}
+
+/* achievement toast */
+.achievement-toast{
+  position:fixed;top:60px;right:16px;z-index:9000;
+  background:#06060e;border:1px solid;
+  border-radius:12px;padding:14px 16px;
+  display:flex;align-items:center;gap:12px;
+  box-shadow:0 8px 40px rgba(0,0,0,.8);
+  transform:translateX(130%);
+  transition:transform .4s cubic-bezier(.34,1.56,.64,1);
+  max-width:260px;
+}
+.achievement-toast.show{transform:translateX(0);}
+.at-icon{font-size:30px;flex-shrink:0;}
+.at-label{font-family:var(--mono);font-size:7.5px;letter-spacing:2px;color:var(--t3);margin-bottom:3px;}
+.at-name{font-family:var(--display);font-size:18px;letter-spacing:2px;}
+.at-desc{font-family:var(--mono);font-size:8px;color:var(--t2);margin-top:2px;}
+
+/* XP pop */
+.xp-pop{
+  position:fixed;z-index:9001;pointer-events:none;
+  font-family:var(--display);font-size:24px;letter-spacing:2px;
+  color:var(--c3);text-shadow:0 0 14px var(--c3);
+  animation:xp-fly 1.1s ease forwards;
+}
+@keyframes xp-fly{
+  0%{opacity:1;transform:translateY(0) scale(1);}
+  50%{opacity:1;transform:translateY(-44px) scale(1.2);}
+  100%{opacity:0;transform:translateY(-90px) scale(.7);}
+}
+</style>
+</head>
+<body>
+
+<!-- ════ LOCK SCREEN ════ -->
+<div id="admin-lock">
+  <div class="lock-box">
+    <div class="lock-logo"><span class="lock-logo-power">Power</span><span class="lock-logo-hub-wrap"><span class="lock-logo-hub">Hub</span></span></div>
+    <div class="lock-tagline">Life Operating System</div>
+
+    <div class="lock-mode-toggle">
+      <div class="lmt-pill active" id="lmt-admin" onclick="setLockMode('admin')">BHUVI</div>
+      <div class="lmt-pill" id="lmt-member" onclick="setLockMode('member')">Team Member</div>
+    </div>
+
+    <!-- ADMIN PIN -->
+    <div id="lock-admin-panel" style="width:100%;">
+      <div class="lock-dots" id="lock-dots">
+        <div class="lock-dot" id="ld0"></div>
+        <div class="lock-dot" id="ld1"></div>
+        <div class="lock-dot" id="ld2"></div>
+        <div class="lock-dot" id="ld3"></div>
+      </div>
+      <div class="lock-numpad">
+        <button class="lock-key" onclick="lkPress('1')">1</button>
+        <button class="lock-key" onclick="lkPress('2')">2</button>
+        <button class="lock-key" onclick="lkPress('3')">3</button>
+        <button class="lock-key" onclick="lkPress('4')">4</button>
+        <button class="lock-key" onclick="lkPress('5')">5</button>
+        <button class="lock-key" onclick="lkPress('6')">6</button>
+        <button class="lock-key" onclick="lkPress('7')">7</button>
+        <button class="lock-key" onclick="lkPress('8')">8</button>
+        <button class="lock-key" onclick="lkPress('9')">9</button>
+        <button class="lock-key" onclick="lkClear()">⌫</button>
+        <button class="lock-key" onclick="lkPress('0')">0</button>
+        <button class="lock-key" onclick="lkSubmit()">→</button>
+      </div>
+    </div>
+
+    <!-- MEMBER CODE -->
+    <div id="lock-member-panel" style="display:none;width:100%;">
+      <div class="member-code-wrap">
+        <div class="member-code-label">Your invite code</div>
+        <input class="member-code-input" id="member-code-input"
+          type="text" maxlength="10" placeholder="PRIYA-42"
+          oninput="this.value=this.value.toUpperCase()"
+          onkeydown="if(event.key==='Enter')memberLogin()">
+        <div class="member-code-hint">Your admin shares a code that looks like <strong>NAME-XX</strong></div>
+      </div>
+      <button class="member-login-btn" onclick="memberLogin()">ENTER DASHBOARD</button>
+    </div>
+
+    <div class="lock-err" id="lock-err"></div>
+    <div style="font-size:9px;color:var(--t4);margin-top:12px;text-align:center;">Default PIN: 2309</div>
+  </div>
+</div>
+
+<!-- ════ HEADER ════ -->
+<div id="hdr">
+  <div class="logo"><span class="logo-power">Power</span><span class="logo-hub-wrap"><span class="logo-hub">Hub</span></span><sup class="logo-sup">Blueprint</sup></div>
+  <div class="hsep"></div>
+  <div class="hstat"><b id="h-nodes">0</b> cards</div>
+  <div class="hstat"><b id="h-tasks">0</b> tasks</div>
+  <div class="hstat"><b id="h-done">0</b> done</div>
+  <div class="hright">
+    <div class="gpbar">
+      <div class="gpt"><div class="gpf" id="gpf"></div></div>
+      <div class="gpp" id="gpp">0%</div>
+    </div>
+    <div class="admin-badge member" id="role-badge" onclick="openAdminPanel()">👤 MEMBER</div>
+    <button class="hbtn" onclick="exportProgress()">↓ SAVE</button>
+    <button class="hbtn" onclick="importProgress()">↑ LOAD</button>
+  </div>
+</div>
+
+<!-- ════ MODULE NAV ════ -->
+<nav id="mnav">
+  <a class="np active" href="#m1" onclick="setActiveNav(this)"><div class="np-dot" style="background:var(--c1)"></div>Finance<span class="np-pct" id="np1"> 0%</span></a>
+  <a class="np" href="#m2" onclick="setActiveNav(this)"><div class="np-dot" style="background:var(--c2)"></div>Tasks<span class="np-pct" id="np2"> 0%</span></a>
+  <a class="np" href="#m3" onclick="setActiveNav(this)"><div class="np-dot" style="background:var(--c3)"></div>Health<span class="np-pct" id="np3"> 0%</span></a>
+  <a class="np" href="#m4" onclick="setActiveNav(this)"><div class="np-dot" style="background:var(--c4)"></div>CCTV<span class="np-pct" id="np4"> 0%</span></a>
+  <a class="np" href="#m5" onclick="setActiveNav(this)"><div class="np-dot" style="background:var(--c5)"></div>Environment<span class="np-pct" id="np5"> 0%</span></a>
+  <a class="np" href="#m6" onclick="setActiveNav(this)"><div class="np-dot" style="background:var(--c6)"></div>LED<span class="np-pct" id="np6"> 0%</span></a>
+  <a class="np" href="#m7" onclick="setActiveNav(this)"><div class="np-dot" style="background:var(--c7)"></div>Modes<span class="np-pct" id="np7"> 0%</span></a>
+  <a class="np" href="#m8" onclick="setActiveNav(this)"><div class="np-dot" style="background:var(--c8)"></div>Core<span class="np-pct" id="np8"> 0%</span></a>
+</nav>
+
+<!-- ════ MAIN ════ -->
+<div id="main">
+  <!-- MISSION CONTROL -->
+  <div id="mission-control">
+
+    <!-- TOP ROW: XP + STREAK + LEVEL -->
+    <div class="mc-top">
+      <div class="mc-identity">
+        <div class="mc-avatar" id="mc-avatar">BH</div>
+        <div class="mc-identity-text">
+          <div class="mc-name">BHUVI</div>
+          <div class="mc-role">Project Owner · Build Mode</div>
+        </div>
+      </div>
+      <div class="mc-stats-row">
+        <div class="mc-stat-pill">
+          <div class="mc-stat-icon">⚡</div>
+          <div>
+            <div class="mc-stat-val" id="mc-xp">0</div>
+            <div class="mc-stat-lbl">XP EARNED</div>
+          </div>
+        </div>
+        <div class="mc-stat-pill">
+          <div class="mc-stat-icon">🔥</div>
+          <div>
+            <div class="mc-stat-val" id="mc-streak">0</div>
+            <div class="mc-stat-lbl">DAY STREAK</div>
+          </div>
+        </div>
+        <div class="mc-stat-pill">
+          <div class="mc-stat-icon">🏆</div>
+          <div>
+            <div class="mc-stat-val" id="mc-badges-count">0</div>
+            <div class="mc-stat-lbl">BADGES</div>
+          </div>
+        </div>
+        <div class="mc-stat-pill">
+          <div class="mc-stat-icon">✅</div>
+          <div>
+            <div class="mc-stat-val" id="mc-done-today">0</div>
+            <div class="mc-stat-lbl">TODAY</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OVERALL PROGRESS BAR -->
+    <div class="mc-overall">
+      <div class="mc-overall-head">
+        <span class="mc-overall-label">OVERALL BUILD PROGRESS</span>
+        <span class="mc-overall-pct" id="mc-overall-pct">0%</span>
+      </div>
+      <div class="mc-overall-track">
+        <div class="mc-overall-fill" id="mc-overall-fill"></div>
+        <div class="mc-overall-glow" id="mc-overall-glow"></div>
+      </div>
+      <div class="mc-level-row">
+        <span class="mc-level-lbl" id="mc-level-lbl">LEVEL 1 — PLANNING</span>
+        <span class="mc-level-next" id="mc-level-next">Next: 10% complete</span>
+      </div>
+    </div>
+
+    <!-- 8 MODULE GAUGES -->
+    <div class="mc-gauges" id="mc-gauges"></div>
+
+    <!-- RADAR CHART -->
+    <!-- SQUAD WAR ZONE -->
+    <div class="squad-zone">
+      <div class="sz-label">SQUAD WAR</div>
+      <div id="squad-fighters"></div>
+      <div class="squad-taunt" id="squad-taunt"></div>
+    </div>
+
+    <!-- RADAR + ACHIEVEMENTS -->
+    <div class="mc-bottom">
+      <div class="mc-radar-wrap">
+        <div class="mc-section-label">BUILD RADAR</div>
+        <canvas id="radar-canvas" width="240" height="240"></canvas>
+      </div>
+      <div class="mc-achievements-wrap">
+        <div class="mc-section-label">ACHIEVEMENTS</div>
+        <div class="mc-badges-grid" id="mc-badges-grid"></div>
+      </div>
+    </div>
+
+    <!-- MODULE BATTLE -->
+    <div class="mod-battle-zone" id="mod-battle-zone" style="display:none"></div>
+
+  </div>
+
+  <!-- hidden but needed for nav links -->
+  <div id="hero" style="display:none;">
+    <div id="hn-m"></div><div id="hn-c"></div><div id="hn-t"></div><div id="hn-d"></div>
+    <div id="hero-chips"></div>
+  </div>
+
+  <div id="modules-wrap"></div>
+</div>
+
+<!-- ════ ADMIN PANEL ════ -->
+<div id="admin-panel">
+  <div class="ap-head">
+    <div class="ap-title">BHUVI <span id="ap-role-label"></span></div>
+    <button class="ap-close" onclick="closeAdminPanel()">✕</button>
+  </div>
+  <div class="ap-tabs">
+    <div class="ap-tab active" onclick="apTab('team',this)">Team</div>
+    <div class="ap-tab" onclick="apTab('cards',this)">Cards</div>
+    <div class="ap-tab" onclick="apTab('settings',this)">Settings</div>
+  </div>
+  <div class="ap-body">
+    <div id="apt-team">
+      <div class="ap-section">
+        <div class="ap-slabel">Team Members</div>
+        <div id="member-list"></div>
+      </div>
+      <div class="ap-section">
+        <div class="ap-slabel">Add Member</div>
+        <div class="ap-field"><label class="ap-label">Name</label><input class="ap-input" id="new-member-name" placeholder="e.g. Priya"></div>
+        <div class="ap-field"><label class="ap-label">Role</label><input class="ap-input" id="new-member-role" placeholder="e.g. Developer"></div>
+        <div class="ap-field"><label class="ap-label">Colour</label>
+          <select class="ap-select" id="new-member-color">
+            <option value="#4d9eff">Blue</option><option value="#39ff88">Green</option>
+            <option value="#f5c842">Gold</option><option value="#ff4444">Red</option>
+            <option value="#b06aff">Purple</option><option value="#ff7a1a">Orange</option>
+            <option value="#00e5ff">Cyan</option><option value="#ff6eb4">Pink</option>
+          </select>
+        </div>
+        <div class="ap-row"><button class="ap-btn primary" onclick="addMember()">+ ADD MEMBER</button></div>
+      </div>
+    </div>
+    <div id="apt-cards" style="display:none">
+      <div class="ap-section">
+        <div class="ap-slabel">Module</div>
+        <select class="ap-select" id="ap-mod-sel" onchange="loadModCards()"></select>
+      </div>
+      <div class="ap-section">
+        <div class="ap-slabel">Cards</div>
+        <div id="ap-card-list"></div>
+        <div class="ap-row" style="margin-top:10px;">
+          <button class="ap-btn primary" onclick="openNewCardEditor()">+ NEW CARD</button>
+        </div>
+      </div>
+    </div>
+    <div id="apt-settings" style="display:none">
+      <div class="ap-section">
+        <div class="ap-slabel">Change Admin PIN</div>
+        <div class="ap-field"><label class="ap-label">New PIN (4 digits)</label><input class="ap-input" id="new-pin" type="password" maxlength="4" placeholder="••••"></div>
+        <div class="ap-field"><label class="ap-label">Confirm PIN</label><input class="ap-input" id="confirm-pin" type="password" maxlength="4" placeholder="••••"></div>
+        <div class="ap-row"><button class="ap-btn primary" onclick="changePin()">SAVE PIN</button></div>
+        <div style="font-size:9px;color:var(--t3);margin-top:8px;">Default PIN is 1234</div>
+      </div>
+      <div class="ap-section">
+        <div class="ap-slabel">Claude API</div>
+        <div style="font-family:var(--mono);font-size:8.5px;color:var(--t3);margin-bottom:10px;line-height:1.7;">
+          Add your Anthropic API key to use the AI brief breakdown feature.<br>
+          Get one free at <span style="color:var(--c5)">console.anthropic.com</span>
+        </div>
+        <div class="ap-row">
+          <button class="ap-btn primary" onclick="closeAdminPanel();showApiKeyPrompt(false)">
+            <span id="settings-api-status">⚡ CONFIGURE API KEY</span>
+          </button>
+        </div>
+      </div>
+      <div class="ap-section">
+        <div class="ap-slabel">Danger Zone</div>
+        <div class="ap-row">
+          <button class="ap-btn danger" onclick="if(confirm('Reset all progress?'))resetProgress()">Reset Progress</button>
+          <button class="ap-btn ghost" onclick="lockApp()">🔒 Lock App</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ CARD EDITOR ════ -->
+<div id="card-editor">
+  <div class="ce-box">
+    <div class="ce-head">
+      <div class="ce-mod-dot" id="ce-dot"></div>
+      <div class="ce-title" id="ce-title">EDIT CARD</div>
+      <button class="ap-close" onclick="closeCardEditor()">✕</button>
+    </div>
+    <div class="ce-body">
+      <div class="ap-field"><label class="ap-label">Card Title</label><input class="ap-input" id="ce-card-title" placeholder="Card title"></div>
+      <div class="ap-field"><label class="ap-label">Type</label>
+        <select class="ap-select" id="ce-card-type">
+          <option>SCREEN</option><option>DATA MODEL</option><option>ACTION</option>
+          <option>RULE</option><option>ALERT</option><option>INTEGRATION</option><option>INFRA</option>
+        </select>
+      </div>
+      <div class="ap-field"><label class="ap-label">Assign Card To</label>
+        <select class="ap-select" id="ce-card-assign"><option value="">Unassigned</option></select>
+      </div>
+      <div class="ap-field"><label class="ap-label">Depends On</label>
+        <select class="ap-select" id="ce-card-dep"><option value="">None</option></select>
+      </div>
+      <div class="ap-slabel" style="margin-top:14px;">Checklist Items</div>
+      <div id="ce-tasks-list"></div>
+      <div class="add-task-row">
+        <input class="add-task-inp" id="ce-new-task" placeholder="Type a task and press Add...">
+        <button class="add-task-btn" onclick="ceAddTask()">ADD</button>
+      </div>
+      <div class="ap-row" style="margin-top:16px;">
+        <button class="ap-btn primary" onclick="saveCardEdit()">SAVE</button>
+        <button class="ap-btn ghost" onclick="closeCardEditor()">CANCEL</button>
+        <button class="ap-btn danger" id="ce-del-btn" onclick="deleteCard()">DELETE</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ BRIEF PAGE ════ -->
+<div id="brief-page">
+  <div class="bp-hdr">
+    <button class="bp-back" onclick="closeBrief()">←</button>
+    <div class="bp-hicon" id="bp-icon"></div>
+    <div>
+      <div class="bp-htitle" id="bp-title"></div>
+      <div class="bp-htag" id="bp-tag"></div>
+    </div>
+    <div style="margin-left:auto;display:flex;gap:8px;align-items:center;">
+      <button class="hbtn" onclick="showApiKeyPrompt(false)" style="display:flex;align-items:center;gap:5px;">
+        <span id="api-key-status-dot" style="width:6px;height:6px;border-radius:50%;background:var(--t4);display:inline-block;transition:background .3s;"></span>
+        API KEY
+      </button>
+      <button class="hbtn" id="bp-admin-only" onclick="openAdminFromBrief()" style="display:none">✏ EDIT BRIEF</button>
+    </div>
+  </div>
+  <div class="bp-glow" id="bp-glow"></div>
+  <div class="bp-body">
+    <div class="bp-intro" id="bp-intro-box">
+      <p id="bp-intro-text"></p>
+    </div>
+    <div class="bp-section">
+      <div class="bp-slabel">What is this module? Write it in your own words.</div>
+      <div class="explain-box">
+        <div class="explain-label">
+          <span>Your explanation</span>
+          <span style="font-size:7.5px;font-style:italic;">Only admin can edit</span>
+        </div>
+        <textarea class="explain-ta" id="bp-explain-ta"
+          placeholder="Describe this module in plain English. What should it do? Who uses it? What problem does it solve? Don't worry about being technical — just explain it like you would to a friend."
+          rows="5" readonly></textarea>
+      </div>
+      <button class="bp-parse-btn" id="bp-parse-btn" onclick="parseBrief()">
+        <span id="bp-parse-icon">✦</span> BREAK THIS DOWN INTO BUILD TASKS
+      </button>
+      <div class="bp-result" id="bp-result"></div>
+    </div>
+    <div class="bp-section">
+      <div class="bp-slabel">Cards in this module</div>
+      <div class="bp-cards-grid" id="bp-cards-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ SIDEBAR ════ -->
+<div id="sb"><div class="sb-h">PROGRESS</div><div id="sb-rows"></div></div>
+<button id="sbt" onclick="document.getElementById('sb').classList.toggle('open')" title="Progress">≡</button>
+<button id="expbtn" onclick="exportProgress()">↓ EXPORT</button>
+
+<script>
+const MODULES = [
+{
+  id:'m1', color:'#f5c842', num:'01',
+  icon:'💰', tag:'Micro-App · Personal Finance',
+  title:'Finance Engine',
+  desc:'Everything about your money — where it lives, where it goes, and what\'s coming up. Built like a real accounting app but simple enough to use daily.',
+  cards:[
+    {
+      icon:'🏦', title:'Accounts Overview Screen',
+      type:'SCREEN', phase:null,
+      desc:'The main screen showing all your money in one place.',
+      tasks:[
+        'Show a card for Total Net Worth (everything you own minus owe)',
+        'Show a card for Total Liquid Cash (bank + wallet combined)',
+        'Show a card for Total Credit Used (across all credit cards)',
+        'Show a card for Money People Owe You (unpaid invoices)',
+        'Show a card for Money You Owe (bills, taxes)',
+        'Table of all accounts: name, type, balance, status, last updated',
+        'Each row has buttons: View, Add Transaction, Reconcile, Hide, Archive',
+        'Privacy tag on each account (Private hides in Guest Mode)'
+      ]
+    },
+    {
+      icon:'➕', title:'Add or Edit an Account',
+      type:'SCREEN', phase:null,
+      desc:'The form to create or change any money account.',
+      tasks:[
+        'Field: Account Name (e.g. "HDFC Savings")',
+        'Dropdown: Account Type — Bank / Credit Card / Cash / Wallet / Virtual',
+        'Dropdown: Owner — Personal / Studio / Family',
+        'Field: Opening Balance + Currency (₹ default)',
+        'Optional: Bank name + last 4 digits of card/account',
+        'For Credit Cards: Statement cycle, Credit limit, Billing due date',
+        'Toggle: Privacy — Private (hidden from guests) or Public',
+        'Toggle: Mask Balance (shows ₹**** instead of real number)',
+        'Notes field for anything extra'
+      ]
+    },
+    {
+      icon:'📄', title:'Account Detail Page',
+      type:'SCREEN', phase:null,
+      desc:'Deep-dive into one account — its history, patterns, and settings.',
+      tasks:[
+        'Tab 1 — Activity: full list of transactions for this account',
+        'Filters on Activity: by date, category, amount range, merchant, tag, status',
+        'Search bar inside transactions',
+        'Tab 2 — Insights: how money was spent in this account (chart by category)',
+        'Insights: biggest single spends this month',
+        'Insights: monthly spending trend (last 6 months bar chart)',
+        'Insights: auto-detected recurring charges (e.g. Netflix every month)',
+        'Tab 3 — Settings: change privacy, masking, archive this account, export CSV'
+      ]
+    },
+    {
+      icon:'🔁', title:'Transactions — How Money Moves',
+      type:'DATA MODEL', phase:null,
+      desc:'Every time money comes in, goes out, or moves — this is what gets recorded.',
+      tasks:[
+        'Record: Date and time of transaction',
+        'Record: Amount (positive number always)',
+        'Record: Type — Expense (money out) / Income (money in) / Transfer (between accounts)',
+        'Record: Category (Food, Travel, Rent, Tools, etc.)',
+        'Record: Merchant or person paid / received from',
+        'Record: Notes (what it was for)',
+        'Record: Tags (e.g. client name, project code)',
+        'Record: Attachment (photo of receipt or invoice)',
+        'Record: Status — Pending / Cleared / Reconciled',
+        'Logic: Expense reduces account balance',
+        'Logic: Income increases account balance'
+      ]
+    },
+    {
+      icon:'↔️', title:'Transfer Between Accounts',
+      type:'ACTION', phase:null,
+      desc:'Moving money from one account to another — done correctly so both sides balance.',
+      tasks:[
+        'User picks: From Account (e.g. HDFC Savings)',
+        'User picks: To Account (e.g. Cash Wallet)',
+        'User enters: Amount, Date, optional Note',
+        'System creates an Outflow (-) in the From Account',
+        'System creates an Inflow (+) in the To Account',
+        'Both entries are linked (atomic — either both save or neither does)',
+        'If transferring between different owners (Personal → Studio), tag it "Owner Transfer"',
+        'Show a preview: "HDFC loses ₹500 · Wallet gains ₹500"'
+      ]
+    },
+    {
+      icon:'✅', title:'Reconciliation — Match With Reality',
+      type:'ACTION', phase:null,
+      desc:'Making sure what PowerHub shows matches your actual bank statement.',
+      tasks:[
+        'User enters: what the bank actually shows right now',
+        'System shows: what PowerHub thinks the balance is',
+        'System shows: the difference between the two (green if match, red if not)',
+        'User can scroll through transactions and tick them as "reconciled"',
+        'Or user can add an "Adjustment Entry" with a reason (e.g. bank fee not recorded)',
+        'System saves: last reconciled date',
+        'System saves: snapshot of balance at reconciliation time'
+      ]
+    },
+    {
+      icon:'📅', title:'Daily Audit Screen',
+      type:'SCREEN', phase:null,
+      desc:'A quick daily check-in on your money — takes under 2 minutes.',
+      tasks:[
+        'Show: total money spent today',
+        'Show: how today compares to your daily average',
+        'Show: breakdown by category for today',
+        'Flag any unusual transactions (much larger than normal)',
+        'Quick-add expense button (one tap, one form)',
+        'Show count of transactions not yet reconciled',
+        'Show any payment due dates in the next 7 days'
+      ]
+    },
+    {
+      icon:'🧾', title:'Invoices & Money Owed to You',
+      type:'SCREEN', phase:null,
+      desc:'Track money clients or people owe you.',
+      tasks:[
+        'List of all invoices: client name, amount, due date, status',
+        'Status options: Pending / Paid / Overdue',
+        'Create Invoice form: client name, items, amounts, due date',
+        '"Mark as Paid" button on each invoice',
+        'Total Receivables feeds into Net Worth calculation',
+        'Overdue invoice triggers an alert after due date passes',
+        'Export invoice as PDF (future feature — mark as placeholder)'
+      ]
+    },
+    {
+      icon:'🔔', title:'Finance Alerts',
+      type:'ALERT', phase:null,
+      desc:'Automatic warnings so you never miss something important.',
+      tasks:[
+        'Alert: Account balance drops below a limit you set',
+        'Alert: Credit card payment due in X days (you choose how many)',
+        'Alert: One transaction is unusually large (bigger than your rule)',
+        'Alert: Too many transactions in a single day (you set the limit)',
+        'Alert: Invoice is overdue (past due date with no payment)',
+        'Alert: Subscription renewal email detected (Gmail integration)',
+        'Alert: Monthly spending exceeds your budget for a category'
+      ]
+    },
+    {
+      icon:'🔌', title:'Bank Connection Readiness',
+      type:'INTEGRATION', phase:'Phase 2 placeholder',
+      desc:'Designing the system now so bank sync can be added later without rebuilding.',
+      tasks:[
+        'Each account has a "Connection" status: Manual / Gmail-detected / Bank-linked',
+        'Show: last sync time if connected',
+        'Show: sync error message if something went wrong',
+        'Placeholder: Gmail OAuth button (connect Gmail to detect renewals)',
+        'Placeholder: Account Aggregator API slot (for future Indian bank sync)',
+        'Placeholder: Bank sync slot — no rebuild needed when this is added'
+      ]
+    },
+    {
+      icon:'🕵️', title:'Guest Mode — Finance Rules',
+      type:'RULE', phase:null,
+      desc:'What guests see (and don\'t see) when Finance is shown to them.',
+      tasks:[
+        'All accounts marked "Private" are completely hidden',
+        'Public accounts: only the account name is shown, no balance',
+        'Balances on all accounts are masked by default in guest mode',
+        'No transaction list is visible to guests',
+        'Finance alerts show as "You have finance alerts" — no dollar amounts',
+        'A lock icon lets the owner quickly unlock Finance with their PIN'
+      ]
+    },
+  ],
+  connections:['→ Event Bus: RENEWAL_DETECTED','→ Notification Engine: alerts','← Gmail Parser: renewal emails','→ Dashboard: net worth widget']
+},
+
+{
+  id:'m2', color:'#4d9eff', num:'02',
+  icon:'✅', tag:'Micro-App · Productivity',
+  title:'Task Engine',
+  desc:'Your to-do list, but smarter. It connects with your calendar, tracks progress, drives the LED strip, and understands priority.',
+  cards:[
+    {
+      icon:'📋', title:'Task Dashboard',
+      type:'SCREEN', phase:null,
+      desc:'The main view for everything you need to do.',
+      tasks:[
+        'Section: "Today" — tasks due today, sorted by priority (P1 first)',
+        'Badge showing how many tasks are overdue (past due date, not done)',
+        'Section: "This Week" — upcoming tasks for the next 7 days',
+        'Section: "In Progress" — tasks you\'ve started but not finished',
+        'Counter: how many tasks completed today (motivational)',
+        'Quick-add bar at the top: type task name and press Enter to add',
+        'Filter bar: switch between All / Today / By Project / By Tag'
+      ]
+    },
+    {
+      icon:'📝', title:'Task Detail Editor',
+      type:'SCREEN', phase:null,
+      desc:'The full editor when you open a single task.',
+      tasks:[
+        'Large editable title at the top',
+        'Priority selector: P1 (urgent), P2 (important), P3 (normal), P4 (whenever)',
+        'Due date picker + optional time',
+        'Assign to a Project (dropdown)',
+        'Subtasks list — you can nest tasks inside tasks',
+        'Notes section with basic text formatting',
+        'Tags input (multi-select, e.g. "Client: Rahul", "Project: App")',
+        'Attachments (drag and drop a file or image)',
+        'Status: Todo → In Progress → Done → Cancelled',
+        'Recurrence: set a task to repeat daily / weekly / monthly / custom'
+      ]
+    },
+    {
+      icon:'🗂️', title:'Task Data Model',
+      type:'DATA MODEL', phase:null,
+      desc:'What gets saved for every task.',
+      tasks:[
+        'Store: unique ID, title, priority level (1 to 4)',
+        'Store: status, due date, due time',
+        'Store: which project it belongs to',
+        'Store: list of tags',
+        'Store: subtasks (each subtask is also a task)',
+        'Store: recurrence rule (how often it repeats)',
+        'Store: notes and attachments',
+        'Store: when it was created and when it was completed',
+        'Store: estimated minutes and actual minutes (for time tracking)',
+        'Store: linked calendar event ID (for calendar sync)'
+      ]
+    },
+    {
+      icon:'⚡', title:'Task Actions',
+      type:'ACTION', phase:null,
+      desc:'Everything a user can do with a task.',
+      tasks:[
+        'Quick-create: just a title, saved instantly',
+        'Full-create: open the detail editor',
+        'Mark complete: records completion time, triggers LED flash',
+        'Start timer: begins tracking time spent on this task',
+        'Add a subtask to any task',
+        'Convert a subtask into its own full task',
+        'Duplicate a task (copy all its details)',
+        'Reschedule: change due date',
+        'Archive completed tasks (hide from view but keep in history)'
+      ]
+    },
+    {
+      icon:'⚙️', title:'Task Logic & Rules',
+      type:'RULE', phase:null,
+      desc:'The automatic behaviours that make tasks smart.',
+      tasks:[
+        'A task is "Overdue" if its due date has passed and it\'s not done',
+        'P1 tasks always appear at the very top of every list',
+        'When a recurring task is completed, the next one is created automatically',
+        'When a parent task is marked complete, offer to complete all subtasks too',
+        'Meeting tasks are created automatically when Calendar sync detects a meeting',
+        'Emit TASK_CREATED event when a new task is added',
+        'Emit TASK_STARTED event when timer is started',
+        'Emit TASK_COMPLETED event when marked done (drives LED, streaks, etc.)'
+      ]
+    },
+    {
+      icon:'📁', title:'Projects',
+      type:'SCREEN', phase:null,
+      desc:'Group tasks into projects to see the big picture.',
+      tasks:[
+        'List of all projects: name, task count, completion percentage',
+        'Create project: name, color, optional due date',
+        'Click a project to see all its tasks',
+        'Project shows a progress bar (% of tasks done)',
+        'Archive a project when it\'s finished',
+        'Board view (kanban columns): Todo / In Progress / Done (optional, Phase 2)',
+        'Timeline view showing tasks on a calendar (optional, Phase 2)'
+      ]
+    },
+  ],
+  connections:['→ Event Bus: TASK_CREATED, TASK_STARTED, TASK_COMPLETED, MEETING_STARTED','← Calendar: meeting events','→ LED Engine: progress patterns','→ Dashboard: task widget']
+},
+
+{
+  id:'m3', color:'#39ff88', num:'03',
+  icon:'❤️', tag:'Micro-App · Wellbeing',
+  title:'Health Engine',
+  desc:'Track sleep, weight, habits, and energy — so PowerHub knows when to slow down, dim the lights, and stop pinging you.',
+  cards:[
+    {
+      icon:'🏠', title:'Health Dashboard',
+      type:'SCREEN', phase:null,
+      desc:'Your personal health snapshot at a glance.',
+      tasks:[
+        'Big indicator showing today\'s Energy Level: High / Medium / Low (with colour)',
+        'Sleep card: hours slept last night + quality rating',
+        'Weight card: today\'s weight + arrow showing if up or down vs last week',
+        'Habits row: all habits for today with tick boxes',
+        'BMI card: calculated from latest weight + your height',
+        'Quick-log buttons: tap to log sleep, weight, or a habit in under 5 seconds'
+      ]
+    },
+    {
+      icon:'🌙', title:'Sleep Tracker',
+      type:'SCREEN', phase:null,
+      desc:'Track when you sleep and wake — and understand your patterns.',
+      tasks:[
+        'Log sleep: pick bedtime and wake-up time',
+        'System automatically calculates total hours and quality rating',
+        'Set a sleep goal (e.g. 7.5 hours)',
+        'Chart showing last 7 nights of sleep (bar chart)',
+        'Alarm scheduler: set your wake-up time from here',
+        'Sleep debt counter: how many hours behind your goal this week',
+        'If hours slept < your threshold, emit SLEEP_LOW event (triggers Low Energy Mode)'
+      ]
+    },
+    {
+      icon:'⚖️', title:'Weight & BMI Tracker',
+      type:'SCREEN', phase:null,
+      desc:'Log your weight, see your BMI, track your trend.',
+      tasks:[
+        'Log weight with one tap (pre-fills today\'s date)',
+        'BMI calculated automatically from weight + your height (stored in profile)',
+        'Set a goal weight — shows progress bar toward goal',
+        'Chart: weight over last 30 and 90 days',
+        'On every log, emit WEIGHT_UPDATED event (dashboard refreshes)',
+        'BMI zone label: Underweight / Normal / Overweight / Obese',
+        'Notes per entry (e.g. "after vacation", "sick week")'
+      ]
+    },
+    {
+      icon:'🔥', title:'Habit Tracker',
+      type:'SCREEN', phase:null,
+      desc:'Build streaks. Don\'t break the chain.',
+      tasks:[
+        'List of all habits with a checkbox for today',
+        'Each habit shows its current streak (e.g. "🔥 12 days")',
+        'Create a habit: name, how often (daily / weekdays / custom), icon',
+        'Heatmap view: shows which days each habit was completed (GitHub-style)',
+        'If a habit is missed: streak resets to 0, shows a gentle warning',
+        'Set a target for each habit (e.g. "aim for 30 days")',
+        'Weekly completion percentage shown per habit'
+      ]
+    },
+    {
+      icon:'🗄️', title:'Health Data Models',
+      type:'DATA MODEL', phase:null,
+      desc:'What gets stored for all health tracking.',
+      tasks:[
+        'Sleep Log: date, bedtime, wake time, hours slept, quality (1-5), notes',
+        'Weight Log: date, weight value, unit (kg/lbs), calculated BMI, notes',
+        'Habit: unique ID, name, frequency rule, icon, current streak, longest streak ever',
+        'Habit Log: which habit, which date, completed (yes/no)',
+        'Energy State: HIGH / MEDIUM / LOW (recalculated daily from sleep average)',
+        'User Profile: height (for BMI), sleep goal, weight goal'
+      ]
+    },
+    {
+      icon:'🧮', title:'Health Rules & Automation',
+      type:'RULE', phase:null,
+      desc:'How health data triggers changes in the rest of the system.',
+      tasks:[
+        'If sleep hours < threshold → emit SLEEP_LOW → activate Low Energy Mode',
+        'SLEEP_LOW → task list filters to P1 and P2 only',
+        'SLEEP_LOW → LED dims to soft blue breathing pattern',
+        'SLEEP_LOW → non-critical notifications are silenced',
+        'Every time weight is logged → emit WEIGHT_UPDATED → health dashboard refreshes',
+        'BMI outside normal range → flag with a gentle indicator on health dashboard',
+        'Energy level calculated each morning from rolling 7-day sleep average'
+      ]
+    },
+  ],
+  connections:['→ Event Bus: SLEEP_LOW, WEIGHT_UPDATED','→ Modes Engine: Low Energy Mode trigger','→ Dashboard: health widget','→ LED: dim pattern when low energy']
+},
+
+{
+  id:'m4', color:'#ff4444', num:'04',
+  icon:'📷', tag:'Micro-App · Surveillance',
+  title:'CCTV Engine',
+  desc:'See all your cameras, get alerted when one goes offline, and automatically switch to full-screen threat mode when something dangerous is detected.',
+  cards:[
+    {
+      icon:'🖥️', title:'Camera Dashboard',
+      type:'SCREEN', phase:null,
+      desc:'Live view of all cameras in one grid.',
+      tasks:[
+        'Grid view of all camera streams: 2×2, 1×4, or single full-screen',
+        'Camera name label + green/red status badge (Online / Offline)',
+        'Show: timestamp of last detected motion for each camera',
+        'Recording indicator (blinking red dot when recording)',
+        'Click any camera to expand to full-screen',
+        '"Hold to Compare" button: shows still snapshot next to live feed',
+        'Health summary bar at the bottom: "4/4 cameras online"'
+      ]
+    },
+    {
+      icon:'📷', title:'Camera Data Model',
+      type:'DATA MODEL', phase:null,
+      desc:'What gets stored for each camera.',
+      tasks:[
+        'Store: camera ID, display name, physical location description',
+        'Store: RTSP stream URL (the address of the camera stream)',
+        'Store: HLS URL (the browser-friendly version of the stream)',
+        'Store: status — Online / Offline / Recording',
+        'Store: motion detection enabled (yes/no)',
+        'Store: timestamp of last motion event',
+        'Store: recording schedule (e.g. always / night-only)',
+        'Store: send alert on motion (yes/no per camera)'
+      ]
+    },
+    {
+      icon:'📡', title:'Stream Infrastructure',
+      type:'INFRA', phase:null,
+      desc:'The technical layer that takes camera streams and makes them viewable in the browser.',
+      tasks:[
+        'Collect all RTSP streams from cameras into one place',
+        'Convert (transcode) streams into HLS format that browsers can play',
+        'Check each camera every 30 seconds to confirm it\'s online',
+        'If a camera fails 2 consecutive health checks → emit CAMERA_OFFLINE event',
+        'Allow choosing stream quality: low / medium / high',
+        'Each stream has its own authentication key',
+        'Backend uses ffmpeg or MediaMTX to handle streams'
+      ]
+    },
+    {
+      icon:'⚙️', title:'CCTV Rules & Alerts',
+      type:'RULE', phase:null,
+      desc:'What happens automatically when things go wrong.',
+      tasks:[
+        'Camera offline after 2 failed checks → emit CAMERA_OFFLINE → send push alert',
+        'Motion detected + alert rule enabled → emit THREAT_TRIGGERED',
+        'THREAT_TRIGGERED → switch dashboard to CCTV full-screen automatically',
+        'Motion event → start recording for X minutes (configurable)',
+        'Night Mode → increase motion sensitivity on all cameras',
+        'CAMERA_OFFLINE → show red badge on camera in grid + send notification'
+      ]
+    },
+  ],
+  connections:['→ Event Bus: CAMERA_OFFLINE, THREAT_TRIGGERED','→ Modes Engine: Threat Mode activation','→ Notification Engine: push alerts','→ Dashboard: CCTV widget']
+},
+
+{
+  id:'m5', color:'#00e5ff', num:'05',
+  icon:'🌐', tag:'Micro-App · Home Intelligence',
+  title:'Environment OS',
+  desc:'Your home network, devices, power, switches, and Plex server — all in one control panel. Know what\'s connected, what\'s consuming power, and who joined your network.',
+  cards:[
+    {
+      icon:'📊', title:'Environment Dashboard',
+      type:'SCREEN', phase:null,
+      desc:'The main control panel for your home environment.',
+      tasks:[
+        'Internet status pill: UP (green) / DOWN (red) / SLOW (yellow) with latency number',
+        'Connected devices count: "14 devices online"',
+        'Total power consumption right now (watts)',
+        'List of active scenes (e.g. "Movie Mode is on")',
+        'Plex server status: Online / Offline',
+        'Quick action buttons: toggle Night Mode, activate a scene, kill a switch'
+      ]
+    },
+    {
+      icon:'🛜', title:'Network Monitor',
+      type:'SCREEN', phase:null,
+      desc:'Real-time view of your internet and router health.',
+      tasks:[
+        'Show router ping response time in milliseconds (live)',
+        'Internet health percentage (based on recent uptime)',
+        'DNS latency check (how fast domain lookups resolve)',
+        'Your ISP name and current external IP address',
+        'Periodic upload and download speed test results',
+        'If latency spikes above your threshold → send alert',
+        'If internet goes offline → emit INTERNET_DOWN event'
+      ]
+    },
+    {
+      icon:'📱', title:'Device Discovery',
+      type:'SCREEN', phase:null,
+      desc:'See every device on your network — known and unknown.',
+      tasks:[
+        'List all connected devices: MAC address, IP address, hostname, device type',
+        'Classify each device as Known (you\'ve named it) or Unknown',
+        'Button to add unknown device to whitelist + give it a name',
+        'If new unknown device joins → emit DEVICE_UNKNOWN_JOINED event',
+        'Device type icons: 📱 phone / 💻 laptop / 📺 TV / 🔌 IoT device',
+        'Show: when each device was last seen on the network',
+        'Block device from network (future placeholder, Phase 2)'
+      ]
+    },
+    {
+      icon:'⚡', title:'Power Monitor',
+      type:'SCREEN', phase:null,
+      desc:'See how much power your home is using.',
+      tasks:[
+        'Show total power consumption right now in watts',
+        'Show per-device consumption breakdown (requires smart plugs)',
+        'Historical chart: power usage over the last 24 hours',
+        'Cost estimate in ₹ (you set the price per unit)',
+        'Alert if any device exceeds its power threshold',
+        'Placeholder: integration with smart plugs (Tasmota / Shelly) — Phase 2'
+      ]
+    },
+    {
+      icon:'💡', title:'Switch & Scene Control',
+      type:'SCREEN', phase:null,
+      desc:'Control lights, scenes, and smart devices.',
+      tasks:[
+        'List of all scenes: Morning / Night / Movie / Work / Away',
+        'Toggle individual switches on or off',
+        'Night Mode scene: auto-dims lights, reduces LED brightness',
+        'Threat Mode scene: activates automatically when threat detected',
+        'Scene scheduler: set a scene to activate at a time (e.g. "Night at 10pm")',
+        'Plex server: start and stop from this panel',
+        'Integration with Home Assistant or Tasmota for smart devices'
+      ]
+    },
+  ],
+  connections:['→ Event Bus: INTERNET_DOWN, DEVICE_UNKNOWN_JOINED','→ Modes Engine: Threat Mode on unknown device','→ LED Engine: internet down pulse pattern','→ Dashboard: environment widget']
+},
+
+{
+  id:'m6', color:'#b06aff', num:'06',
+  icon:'💡', tag:'Hardware Layer · ESP32',
+  title:'LED System',
+  desc:'The physical LED strip connected via ESP32 that gives you ambient feedback. Every important event in PowerHub has a matching light pattern.',
+  cards:[
+    {
+      icon:'🔧', title:'ESP32 Hardware Setup',
+      type:'INFRA', phase:null,
+      desc:'The physical device and how it connects to PowerHub.',
+      tasks:[
+        'ESP32 microcontroller connected to WS2812B addressable LED strip',
+        'ESP32 connects to home Wi-Fi and talks to PowerHub via MQTT protocol',
+        'MQTT topic it listens to: powerhub/led/command (to receive instructions)',
+        'MQTT topic it publishes to: powerhub/led/status (to report current state)',
+        'Physical button on the device for manual override (hold 3s to reset to idle)',
+        'Motion sensor input (optional: detects presence in room)',
+        'OTA (Over-the-Air) firmware updates so you don\'t need to plug in a cable'
+      ]
+    },
+    {
+      icon:'🎨', title:'LED Patterns Library',
+      type:'ACTION', phase:null,
+      desc:'Every visual pattern the LED strip can display.',
+      tasks:[
+        'Idle: slow breathing cycle in cyan (calm, nothing urgent)',
+        'Task In Progress: green progress bar slowly filling left to right',
+        'Meeting Active: blue countdown timer draining from full to empty',
+        'Task Complete: green pulse flash × 3 then return to idle',
+        'Alert / Threat: red strobe (fast flash, hard to ignore)',
+        'Internet Down: slow orange pulse (noticeable but not alarming)',
+        'Night Mode: dim warm white at 10% brightness',
+        'Low Energy Mode: very dim blue breathing (slow, soothing)'
+      ]
+    },
+    {
+      icon:'🔀', title:'Event-to-LED Mapping',
+      type:'RULE', phase:null,
+      desc:'Which system event triggers which LED pattern.',
+      tasks:[
+        'TASK_STARTED → switch to green progress bar pattern',
+        'TASK_COMPLETED → green flash × 3 → return to idle',
+        'MEETING_STARTED → switch to blue timer countdown mode',
+        'MEETING_ENDED → return to idle breathing',
+        'THREAT_TRIGGERED → immediate red strobe (overrides everything)',
+        'INTERNET_DOWN → slow orange pulse',
+        'SLEEP_LOW → switch to dim blue breathe mode for the day',
+        'MODE_CHANGED → update LED pattern to match new mode'
+      ]
+    },
+  ],
+  connections:['← Event Bus: all system events','← MQTT Broker: commands delivered','→ Physical LED strip: visual output','← Automation Rules Engine: pattern rules']
+},
+
+{
+  id:'m7', color:'#ff7a1a', num:'07',
+  icon:'🎭', tag:'System Layer · Context Control',
+  title:'Modes Engine',
+  desc:'PowerHub behaves differently depending on who\'s looking and what\'s happening. Modes control what\'s visible, what\'s loud, and what\'s locked down.',
+  cards:[
+    {
+      icon:'🎛️', title:'Mode Manager Screen',
+      type:'SCREEN', phase:null,
+      desc:'Where you switch between modes and see what\'s active.',
+      tasks:[
+        'Show current active mode prominently in the top bar at all times',
+        'List of all modes: Normal / Guest / Focus / Threat / Low Energy',
+        'Click any mode to switch to it (with one confirmation)',
+        'Each mode shows a summary of what it hides or changes',
+        'Mode history log: when each mode was activated and by whom',
+        'Auto-activate rules: e.g. "Activate Low Energy at 11pm" or "Activate Focus at 9am weekdays"',
+        'Every mode switch emits MODE_CHANGED event to the Event Bus'
+      ]
+    },
+    {
+      icon:'👥', title:'Guest Mode Rules',
+      type:'RULE', phase:null,
+      desc:'What gets hidden when someone else is using the dashboard.',
+      tasks:[
+        'Hide all accounts and balances marked as Private',
+        'Hide all health data completely (sleep, weight, habits)',
+        'Mask all financial balances — show account names only',
+        'CCTV: stream is visible but no camera controls (read-only)',
+        'Notifications: only show non-personal alerts ("You have reminders")',
+        'Tasks: hide any task tagged as Personal',
+        'Show a lock icon — owner can tap it to enter PIN and switch back to Normal'
+      ]
+    },
+    {
+      icon:'🎯', title:'Focus Mode Rules',
+      type:'RULE', phase:null,
+      desc:'Minimise distractions when you need to concentrate.',
+      tasks:[
+        'Suppress all non-critical alerts (only P1 tasks and emergencies get through)',
+        'Task widget shows only ONE task — the highest priority one',
+        'LED: switches to soft blue breathing (calm and focused)',
+        'Notifications: silenced except for CCTV threats and P1 task deadlines',
+        'A focus timer is visible at all times (countdown from your chosen duration)',
+        'Break reminder sent after your focus session ends',
+        'Mode auto-exits when the focus timer runs out'
+      ]
+    },
+    {
+      icon:'🚨', title:'Threat Mode Rules',
+      type:'RULE', phase:null,
+      desc:'Full lockdown when something dangerous is detected.',
+      tasks:[
+        'CCTV immediately takes over the full screen (no other widgets visible)',
+        'LED strip: red strobe (cannot be overridden until threat is cleared)',
+        'Send an immediate push notification to your phone',
+        'Lock all finance and health widgets (require PIN to access)',
+        'Sound alarm via connected speakers (optional, configurable)',
+        'Network lock: option to isolate unknown device from internet (Phase 2)',
+        'Threat Mode can only be deactivated manually by the owner — no auto-exit'
+      ]
+    },
+    {
+      icon:'🌙', title:'Low Energy Mode Rules',
+      type:'RULE', phase:null,
+      desc:'When you\'re tired, PowerHub helps you focus on only what matters.',
+      tasks:[
+        'Task list filters to show only P1 (urgent) and P2 (important) tasks',
+        'Silence all non-critical alerts — only deadlines and threats get through',
+        'LED: dim slow blue breathing pattern',
+        'Dashboard refresh rate reduced (saves performance)',
+        'Show a small "Rest reminder" card on the dashboard',
+        'Activated automatically when SLEEP_LOW event fires',
+        'Auto-exits when next morning\'s sleep is logged above threshold'
+      ]
+    },
+  ],
+  connections:['← Event Bus: SLEEP_LOW, THREAT_TRIGGERED, DEVICE_UNKNOWN_JOINED','→ Event Bus: MODE_CHANGED','→ All modules: behaviour filter applied','→ LED Engine: mode-specific patterns']
+},
+
+{
+  id:'m8', color:'#778899', num:'08',
+  icon:'⚙️', tag:'Infrastructure Layer',
+  title:'Core Engine',
+  desc:'The invisible backbone — the database, event system, scheduler, and notification engine that keeps everything connected and running.',
+  cards:[
+    {
+      icon:'🌐', title:'API Layer',
+      type:'INFRA', phase:null,
+      desc:'The communication layer — how the dashboard talks to the brain.',
+      tasks:[
+        'REST API handles all data requests (read, write, update, delete)',
+        'WebSocket connection keeps the dashboard live — no page refresh needed',
+        'Every request is authenticated using a JWT token',
+        'Rate limiter: prevents too many requests in a short time',
+        'Security headers on all responses (standard protection)',
+        'API versioned at /v1/ so future changes don\'t break things',
+        'All requests logged for debugging'
+      ]
+    },
+    {
+      icon:'🗄️', title:'Local Database',
+      type:'INFRA', phase:null,
+      desc:'Where all your data is stored — locally, privately.',
+      tasks:[
+        'SQLite for local use, Postgres for server deployments',
+        'Tables: tasks, projects, tags, health_logs, accounts, transactions',
+        'Tables: cameras, devices, events_log, mode_history, notifications',
+        'Migration system: database can be upgraded without losing data',
+        'Daily backup: exports all data to a JSON file automatically',
+        'Soft delete: nothing is permanently deleted — just marked archived',
+        'Indexes on: date fields, account IDs, status fields (for fast queries)'
+      ]
+    },
+    {
+      icon:'📣', title:'Event Bus',
+      type:'INFRA', phase:null,
+      desc:'The internal messaging system — how modules talk to each other.',
+      tasks:[
+        'Central pub/sub system: any module can emit an event, any module can listen',
+        'Every event has a shape: { type, payload, timestamp, source }',
+        'All events are written to the events_log table (full audit trail)',
+        'Replay buffer: can replay the last 100 events (useful for debugging)',
+        'Any module can subscribe to any event type',
+        'Failed event handlers are retried 3 times before giving up',
+        'WebSocket broadcasts relevant events to the dashboard UI in real time'
+      ]
+    },
+    {
+      icon:'🤖', title:'Automation Rules Engine',
+      type:'INFRA', phase:null,
+      desc:'The "if this, then that" logic that ties everything together.',
+      tasks:[
+        'Rules have a trigger (what event fires the rule)',
+        'Rules have a condition (optional check — e.g. "only if time is after 10pm")',
+        'Rules have an action (what to do — e.g. "send notification", "change LED", "activate mode")',
+        'Rules are stored in the database and can be created via UI (Phase 2)',
+        'Default rules are loaded automatically on first launch',
+        'Rule conflict detection: warn if two rules fight each other',
+        'Rule run log: see which rules fired today and what they did'
+      ]
+    },
+    {
+      icon:'📡', title:'MQTT Broker',
+      type:'INFRA', phase:null,
+      desc:'The messaging system that talks to physical devices like the ESP32.',
+      tasks:[
+        'Mosquitto or EMQX installed locally on the same machine as PowerHub',
+        'Topic structure: powerhub/led/command, powerhub/led/status, powerhub/sensor/#',
+        'Each device authenticates with its own username and password',
+        'Commands to LED use QoS 1 (guaranteed delivery)',
+        'Sensor data uses QoS 0 (fast, fire-and-forget)',
+        'Last known LED state is "retained" (new subscriber gets the current state immediately)',
+        'ESP32 automatically reconnects if connection drops'
+      ]
+    },
+    {
+      icon:'⏰', title:'Scheduler (Cron Jobs)',
+      type:'INFRA', phase:null,
+      desc:'Timed jobs that run automatically in the background.',
+      tasks:[
+        'Daily audit job: runs each morning and generates the daily finance summary',
+        'Balance check: runs nightly and fires alerts for any accounts below threshold',
+        'Reconciliation reminder: weekly job to remind you to reconcile accounts',
+        'Habit reminder: daily notification for each habit at your chosen time',
+        'Subscription scan: daily check of Gmail for renewal emails',
+        'Network health probe: runs every 30 seconds to check router and internet',
+        'CCTV clip cleanup: deletes clips older than X days to save disk space',
+        'Job run log: each job records when it ran and if it succeeded'
+      ]
+    },
+    {
+      icon:'🔔', title:'Notification Dispatcher',
+      type:'INFRA', phase:null,
+      desc:'The smart system that decides when and how to send you alerts.',
+      tasks:[
+        'Every alert has a priority: P1 (send immediately), P2 (batch next check-in), P3 (daily digest)',
+        'Channels: In-App toast notification / Push notification to phone / Email',
+        'Respects active Mode: guest mode and low energy mode suppress many alerts',
+        'Deduplication: same alert within 5 minutes is not sent twice',
+        'Notification history: last 30 days of all sent notifications',
+        'Each notification can be: Read / Unread / Dismissed',
+        'Do Not Disturb hours: no notifications sent between times you set'
+      ]
+    },
+    {
+      icon:'🔐', title:'Auth & Security',
+      type:'INFRA', phase:null,
+      desc:'Who can access what, and how the system stays secure.',
+      tasks:[
+        'Owner access: local PIN or password',
+        'Guest access: shareable link with time-limited token',
+        'JWT session tokens (expire after configurable time)',
+        'Every route checks: is user authenticated? what mode are they in?',
+        'Finance routes require re-authentication (extra PIN step)',
+        'Audit log: records every login, mode change, and sensitive action',
+        'Rate limiting on login attempts (5 tries then 10-minute lockout)'
+      ]
+    },
+    {
+      icon:'🖥️', title:'Dashboard Shell (UI Framework)',
+      type:'INFRA', phase:null,
+      desc:'The outer container that wraps everything — navigation, layout, mode indicator.',
+      tasks:[
+        'Top bar: always shows current Mode, time, and alert bell with badge',
+        'Sidebar navigation with icons and labels for each module',
+        'Responsive grid layout that works on desktop and tablet',
+        'Dark mode by default (the only mode)',
+        'Settings page: manage your profile, set thresholds, configure alerts',
+        'Global search bar: find any task, transaction, or device by keyword (Phase 2)',
+        'PWA manifest: installable on phone or desktop like a native app'
+      ]
+    },
+  ],
+  connections:['← All modules: events, data, requests','→ All modules: notifications, events, scheduled jobs','→ Dashboard UI: WebSocket live updates','→ ESP32: MQTT commands']
+},
+];
+
+// ═══════════════ APP STATE ════════════════
+const ADMIN_PIN_KEY = 'ph_admin_pin';
+const ROLE_KEY = 'ph_role'; // 'owner' | 'member'
+const MEMBERS_KEY = 'ph_members';
+const BRIEFS_KEY = 'ph_briefs';
+const CUSTOM_CARDS_KEY = 'ph_custom';
+const ASSIGNS_KEY = 'ph_assigns';
+const DEPS_KEY = 'ph_deps';
+
+let isOwner = false;
+let currentMember = null;
+let lockInput = '';
+let editingCard = null;
+let briefModId = null;
+
+// ═══════════════ PIN / LOCK ════════════════
+function getPin(){ return localStorage.getItem(ADMIN_PIN_KEY) || '2309'; }
+
+function lkPress(n){
+  if(lockInput.length >= 4) return;
+  lockInput += n;
+  updateDots();
+  if(lockInput.length === 4) setTimeout(lkSubmit, 200);
+}
+function lkClear(){
+  lockInput = lockInput.slice(0,-1);
+  updateDots();
+  document.getElementById('lock-err').textContent = '';
+}
+function updateDots(){
+  for(let i=0;i<4;i++){
+    const d = document.getElementById('ld'+i);
+    d.classList.toggle('filled', i < lockInput.length);
+  }
+}
+function lkSubmit(){
+  if(lockInput === getPin()){
+    isOwner = true;
+    document.body.classList.add('admin-mode');
+    localStorage.setItem(ROLE_KEY,'owner');
+    document.getElementById('admin-lock').style.display='none';
+    document.getElementById('role-badge').className='admin-badge owner';
+    document.getElementById('role-badge').textContent='👑 BHUVI';
+    document.body.setAttribute('data-admin','1');
+    updateAll();
+  } else {
+    document.getElementById('lock-err').textContent = 'Wrong PIN. Try again.';
+    lockInput='';
+    updateDots();
+    setTimeout(()=>document.getElementById('lock-err').textContent='',1800);
+  }
+}
+let lockMode = 'admin'; // 'admin' | 'member'
+
+function setLockMode(mode){
+  lockMode=mode;
+  document.getElementById('lmt-admin').classList.toggle('active',mode==='admin');
+  document.getElementById('lmt-member').classList.toggle('active',mode==='member');
+  document.getElementById('lock-admin-panel').style.display=mode==='admin'?'':'none';
+  document.getElementById('lock-member-panel').style.display=mode==='member'?'':'none';
+  document.getElementById('lock-err').textContent='';
+  const sub=document.getElementById('lock-sub');
+  if(mode==='admin'){
+    sub.textContent='Enter your 4-digit admin PIN.';
+    document.getElementById('lock-icon').textContent='🔐';
+  } else {
+    sub.textContent='Enter the invite code your admin shared with you.';
+    document.getElementById('lock-icon').textContent='👋';
+  }
+}
+
+function memberLogin(){
+  const input=document.getElementById('member-code-input').value.trim().toUpperCase();
+  if(!input){document.getElementById('lock-err').textContent='Please enter your invite code.';return;}
+  const members=getMembers();
+  const match=members.find(m=>m.code===input);
+  if(match){
+    isOwner=false;
+    currentMember=match;
+    document.body.classList.remove('admin-mode');
+    localStorage.setItem(ROLE_KEY,'member');
+    localStorage.setItem('ph_current_member',match.id);
+    document.getElementById('admin-lock').style.display='none';
+    document.getElementById('role-badge').className='admin-badge member';
+    document.getElementById('role-badge').innerHTML=`<span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${match.color}22;color:${match.color};font-size:8px;font-weight:700;text-align:center;line-height:14px;margin-right:3px;">${match.initials}</span>${match.name}`;
+    document.getElementById('member-code-input').value='';
+    showToast(`Welcome back, ${match.name}! 👋`);
+    updateAll();
+  } else {
+    document.getElementById('lock-err').textContent='Invalid code. Ask your admin for your invite code.';
+    document.getElementById('member-code-input').value='';
+    setTimeout(()=>document.getElementById('lock-err').textContent='',2500);
+  }
+}
+
+function enterAsGuest(){
+  // kept for backwards compat — now handled by memberLogin
+  setLockMode('member');
+}
+function lockApp(){
+  isOwner=false;
+  currentMember=null;
+  document.body.classList.remove('admin-mode');
+  localStorage.setItem(ROLE_KEY,'member');
+  localStorage.removeItem('ph_current_member');
+  document.getElementById('admin-lock').style.display='flex';
+  document.getElementById('role-badge').className='admin-badge member';
+  document.getElementById('role-badge').textContent='👤 Team Member';
+  lockInput='';updateDots();
+  if(document.getElementById('member-code-input'))document.getElementById('member-code-input').value='';
+  setLockMode('admin');
+  closeAdminPanel();
+}
+
+
+
+
+
+
+
+
+
+function changePin(){
+  const p=document.getElementById('new-pin').value;
+  const c=document.getElementById('confirm-pin').value;
+  if(p.length!==4||!/^\d+$/.test(p)){alert('PIN must be exactly 4 digits.');return;}
+  if(p!==c){alert('PINs do not match.');return;}
+  localStorage.setItem(ADMIN_PIN_KEY,p);
+  alert('PIN updated ✓');
+  document.getElementById('new-pin').value='';
+  document.getElementById('confirm-pin').value='';
+}
+
+// ═══════════════ TEAM MEMBERS ════════════════
+function getMembers(){ try{return JSON.parse(localStorage.getItem(MEMBERS_KEY))||[];}catch{return[];}}
+function saveMembers(m){ localStorage.setItem(MEMBERS_KEY,JSON.stringify(m));}
+function genCode(name){
+  const prefix=name.replace(/[^a-zA-Z]/g,'').slice(0,5).toUpperCase();
+  const num=Math.floor(10+Math.random()*89);
+  return `${prefix}-${num}`;
+}
+
+function addMember(){
+  const name=document.getElementById('new-member-name').value.trim();
+  const role=document.getElementById('new-member-role').value.trim();
+  const color=document.getElementById('new-member-color').value;
+  if(!name) return;
+  const m=getMembers();
+  m.push({id:'m_'+Date.now(),name,role,color,initials:name.slice(0,2).toUpperCase(),code:genCode(name)});
+  saveMembers(m);
+  document.getElementById('new-member-name').value='';
+  document.getElementById('new-member-role').value='';
+  renderMembers();
+}
+function removeMember(id){
+  saveMembers(getMembers().filter(m=>m.id!==id));
+  renderMembers();
+}
+function renderMembers(){
+  const list=document.getElementById('member-list'); if(!list)return;
+  const members=getMembers();
+  if(!members.length){list.innerHTML='<div style="font-size:10px;color:var(--text3);padding:8px 0;line-height:1.8;">No team members yet.<br>Add one below — they\'ll get a unique invite code.</div>';return;}
+  list.innerHTML=members.map(m=>`
+    <div class="member-card" style="flex-direction:column;align-items:flex-start;gap:8px;">
+      <div style="display:flex;align-items:center;gap:10px;width:100%;">
+        <div class="member-av" style="background:${m.color}22;color:${m.color}">${m.initials}</div>
+        <div class="member-info">
+          <div class="member-name">${m.name}</div>
+          <div class="member-role">${m.role||'Team Member'}</div>
+        </div>
+        <button class="member-del" onclick="removeMember('${m.id}')">✕</button>
+      </div>
+      <div style="width:100%;padding-top:6px;border-top:1px solid var(--border);">
+        <div style="font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-bottom:5px;">Invite Code</div>
+        <div class="member-code-row">
+          <div class="code-chip" onclick="copyCode('${m.code}')" title="Click to copy">
+            ${m.code} <span class="copy-hint">click to copy</span>
+          </div>
+          <button class="regen-btn" onclick="regenCode('${m.id}')">↻ new code</button>
+        </div>
+        <div style="font-size:8.5px;color:var(--text3);margin-top:5px;font-style:italic;">Share this code with ${m.name}. They enter it on the login screen.</div>
+      </div>
+    </div>`).join('');
+}
+
+function copyCode(code){
+  navigator.clipboard.writeText(code).then(()=>{
+    showToast(`Copied "${code}" to clipboard`);
+  }).catch(()=>{
+    showToast('Code: '+code);
+  });
+}
+
+function regenCode(memberId){
+  const members=getMembers();
+  const m=members.find(x=>x.id===memberId);
+  if(!m)return;
+  m.code=genCode(m.name);
+  saveMembers(members);
+  renderMembers();
+  showToast('New code generated for '+m.name);
+}
+
+function showToast(msg){
+  let t=document.getElementById('toast');
+  if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#1a2736;border:1px solid var(--border2);color:var(--text);padding:8px 18px;border-radius:8px;font-size:10px;z-index:9000;pointer-events:none;transition:opacity .3s;font-family:var(--mono);';document.body.appendChild(t);}
+  t.textContent=msg;t.style.opacity='1';
+  clearTimeout(t._t);t._t=setTimeout(()=>t.style.opacity='0',2200);
+}
+
+// ═══════════════ ASSIGNS & DEPS ════════════════
+function getAssigns(){ try{return JSON.parse(localStorage.getItem(ASSIGNS_KEY))||{};}catch{return{};}}
+function saveAssigns(a){ localStorage.setItem(ASSIGNS_KEY,JSON.stringify(a));}
+function getDeps(){ try{return JSON.parse(localStorage.getItem(DEPS_KEY))||{};}catch{return{};}}
+function saveDeps(d){ localStorage.setItem(DEPS_KEY,JSON.stringify(d));}
+function cardAssignKey(modId,ci){ return `${modId}_${ci}`; }
+
+// ═══════════════ BRIEFS ════════════════
+function getBriefs(){ try{return JSON.parse(localStorage.getItem(BRIEFS_KEY))||{};}catch{return{};}}
+function saveBriefs(b){ localStorage.setItem(BRIEFS_KEY,JSON.stringify(b));}
+
+// ═══════════════ CUSTOM CARDS ════════════════
+function getCustomCards(){ try{return JSON.parse(localStorage.getItem(CUSTOM_CARDS_KEY))||{};}catch{return{};}}
+function saveCustomCards(c){ localStorage.setItem(CUSTOM_CARDS_KEY,JSON.stringify(c));}
+function getAllCards(modId){
+  const mod=MODULES.find(m=>m.id===modId); if(!mod)return [];
+  const custom=getCustomCards()[modId]||[];
+  return [...mod.cards,...custom].map((c,i)=>({...c,_idx:i,_isCustom:i>=mod.cards.length}));
+}
+
+// ═══════════════ TASK STATE ════════════════
+function sk(modId,ci,ti){ return `ph_${modId}_${ci}_${ti}`; }
+function isDone(modId,ci,ti){ return localStorage.getItem(sk(modId,ci,ti))==='1'; }
+function setDone(modId,ci,ti,v){ if(v)localStorage.setItem(sk(modId,ci,ti),'1');else localStorage.removeItem(sk(modId,ci,ti)); }
+function toggleDone(modId,ci,ti){
+  const was=isDone(modId,ci,ti);
+  setDone(modId,ci,ti,!was);
+}
+function resetProgress(){
+  MODULES.forEach(mod=>mod.cards.forEach((c,ci)=>c.tasks.forEach((_,ti)=>localStorage.removeItem(sk(mod.id,ci,ti)))));
+  location.reload();
+}
+
+// ═══════════════ ADMIN PANEL ════════════════
+function openAdminPanel(){
+  if(!isOwner){
+    // Members can see a stripped version — just show their profile + team
+    document.getElementById('admin-panel').classList.add('open');
+    renderMembers();
+    // hide cards + settings tabs for non-admin
+    document.querySelectorAll('.ap-tab').forEach((t,i)=>{
+      t.style.display=(i===0)?'':'none';
+    });
+    document.getElementById('apt-team').style.display='';
+    document.getElementById('apt-cards').style.display='none';
+    document.getElementById('apt-settings').style.display='none';
+    return;
+  }
+  document.getElementById('admin-panel').classList.add('open');
+  // restore all tabs for admin
+  document.querySelectorAll('.ap-tab').forEach(t=>t.style.display='');
+  renderMembers();
+  renderModSelect();
+}
+function closeAdminPanel(){ document.getElementById('admin-panel').classList.remove('open'); }
+function apTab(name,el){
+  document.querySelectorAll('.ap-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  ['team','cards','settings'].forEach(t=>document.getElementById('apt-'+t).style.display=t===name?'':'none');
+  if(name==='cards')renderModSelect();
+}
+function renderModSelect(){
+  const sel=document.getElementById('ap-mod-sel');
+  if(!sel)return;
+  sel.innerHTML=MODULES.map(m=>`<option value="${m.id}">${m.icon} ${m.title}</option>`).join('');
+  // small delay to ensure DOM is ready
+  setTimeout(loadModCards, 50);
+}
+function loadModCards(){
+  const sel=document.getElementById('ap-mod-sel');
+  if(!sel||!sel.value)return;
+  const modId=sel.value;
+  const cards=getAllCards(modId);
+  const list=document.getElementById('ap-card-list');
+  const mod=MODULES.find(m=>m.id===modId);
+  list.innerHTML=cards.map((c,i)=>`
+    <div class="ec-item" onclick="openCardEditor('${modId}',${i})">
+      <div class="ec-icon">${c.icon||'📋'}</div>
+      <div class="ec-info">
+        <div class="ec-title">${c.title}</div>
+        <div class="ec-meta">${c.tasks.length} tasks · ${c.type}</div>
+      </div>
+      <div class="ec-arr">›</div>
+    </div>`).join('');
+}
+
+// ═══════════════ CARD EDITOR ════════════════
+function openCardEditor(modId, cardIdx){
+  const cards=getAllCards(modId);
+  const card=cards[cardIdx];
+  const mod=MODULES.find(m=>m.id===modId);
+  editingCard={modId,cardIdx,isNew:false};
+  document.getElementById('ce-dot').style.background=mod.color;
+  document.getElementById('ce-title').textContent=`Edit Card — ${mod.title}`;
+  document.getElementById('ce-card-title').value=card.title;
+  document.getElementById('ce-card-type').value=card.type;
+  // assign dropdown
+  populateAssignDrop('ce-card-assign', cardAssignKey(modId,cardIdx));
+  // dep dropdown
+  populateDepDrop('ce-card-dep', modId, cardIdx);
+  // tasks
+  renderCeTasks(card.tasks, modId, cardIdx);
+  document.getElementById('ce-del-btn').style.display=card._isCustom?'':'none';
+  document.getElementById('card-editor').classList.add('open');
+}
+function openNewCardEditor(){
+  const sel=document.getElementById('ap-mod-sel');
+  const modId=sel?sel.value:MODULES[0].id;
+  const mod=MODULES.find(m=>m.id===modId);
+  editingCard={modId,cardIdx:-1,isNew:true};
+  document.getElementById('ce-dot').style.background=mod.color;
+  document.getElementById('ce-title').textContent=`New Card — ${mod.title}`;
+  document.getElementById('ce-card-title').value='';
+  document.getElementById('ce-card-type').value='SCREEN';
+  populateAssignDrop('ce-card-assign','');
+  populateDepDrop('ce-card-dep', modId, -1);
+  document.getElementById('ce-tasks-list').innerHTML='';
+  document.getElementById('ce-del-btn').style.display='none';
+  document.getElementById('card-editor').classList.add('open');
+}
+function populateAssignDrop(selId, assignKey){
+  const sel=document.getElementById(selId); if(!sel)return;
+  const assigns=getAssigns();
+  const current=assigns[assignKey]||'';
+  sel.innerHTML='<option value="">Unassigned</option>'+
+    getMembers().map(m=>`<option value="${m.id}" ${current===m.id?'selected':''}>${m.name}</option>`).join('');
+}
+function populateDepDrop(selId, modId, cardIdx){
+  const sel=document.getElementById(selId); if(!sel)return;
+  const deps=getDeps();
+  const key=cardAssignKey(modId,cardIdx);
+  const current=deps[key]||'';
+  const cards=getAllCards(modId);
+  sel.innerHTML='<option value="">None</option>'+
+    cards.filter((_,i)=>i!==cardIdx).map((c,i)=>`<option value="${modId}_${i}" ${current===`${modId}_${i}`?'selected':''}>${c.title}</option>`).join('');
+}
+function renderCeTasks(tasks, modId, cardIdx){
+  const list=document.getElementById('ce-tasks-list');
+  const members=getMembers();
+  // We'll store edited tasks in a temp array
+  window._ceTasks=[...tasks.map(t=>typeof t==='string'?{text:t,assignee:''}:t)];
+  renderCeTasksUI();
+}
+function renderCeTasksUI(){
+  const list=document.getElementById('ce-tasks-list');
+  const members=getMembers();
+  list.innerHTML=window._ceTasks.map((t,i)=>`
+    <div class="te-row">
+      <div class="te-num">${i+1}</div>
+      <input class="te-inp" value="${(t.text||t).replace(/"/g,'&quot;')}" onblur="window._ceTasks[${i}].text=this.value">
+      <select class="te-asel" onchange="window._ceTasks[${i}].assignee=this.value">
+        <option value="">—</option>
+        ${members.map(m=>`<option value="${m.id}" ${(t.assignee===m.id)?'selected':''}>${m.name}</option>`).join('')}
+      </select>
+      <button class="te-del" onclick="window._ceTasks.splice(${i},1);renderCeTasksUI()">✕</button>
+    </div>`).join('');
+}
+function ceAddTask(){
+  const inp=document.getElementById('ce-new-task');
+  const txt=inp.value.trim();
+  if(!txt)return;
+  if(!window._ceTasks)window._ceTasks=[];
+  window._ceTasks.push({text:txt,assignee:''});
+  inp.value='';
+  renderCeTasksUI();
+}
+function saveCardEdit(){
+  if(!editingCard)return;
+  const {modId,cardIdx,isNew}=editingCard;
+  const title=document.getElementById('ce-card-title').value.trim();
+  if(!title){
+    document.getElementById('ce-card-title').style.borderColor='var(--c4)';
+    document.getElementById('ce-card-title').placeholder='Title is required!';
+    setTimeout(()=>{document.getElementById('ce-card-title').style.borderColor='';},1500);
+    return;
+  }
+  const type=document.getElementById('ce-card-type').value;
+  const assignee=document.getElementById('ce-card-assign').value;
+  const dep=document.getElementById('ce-card-dep').value;
+  const tasks=(window._ceTasks||[]).map(t=>typeof t==='string'?t:t.text).filter(Boolean);
+  const taskAssigns=(window._ceTasks||[]).map(t=>({text:typeof t==='string'?t:t.text,assignee:t.assignee||''}));
+
+  // save assign
+  const assigns=getAssigns();
+  const key=cardAssignKey(modId,isNew?'new':cardIdx);
+  if(assignee)assigns[key]=assignee; else delete assigns[key];
+  saveAssigns(assigns);
+  // save dep
+  const deps=getDeps();
+  if(dep)deps[key]=dep; else delete deps[key];
+  saveDeps(deps);
+  // save card
+  const custom=getCustomCards();
+  if(isNew){
+    if(!custom[modId])custom[modId]=[];
+    custom[modId].push({icon:'📋',title,type,tasks,phase:null,taskAssigns});
+  } else {
+    // find if custom
+    const mod=MODULES.find(m=>m.id===modId);
+    const baseLen=mod.cards.length;
+    if(cardIdx>=baseLen){
+      const ci=cardIdx-baseLen;
+      if(!custom[modId])custom[modId]=[];
+      if(custom[modId][ci]){custom[modId][ci].title=title;custom[modId][ci].type=type;custom[modId][ci].tasks=tasks;custom[modId][ci].taskAssigns=taskAssigns;}
+    } else {
+      // edit base card tasks inline
+      mod.cards[cardIdx].title=title;
+      mod.cards[cardIdx].type=type;
+      mod.cards[cardIdx].tasks=tasks;
+    }
+  }
+  saveCustomCards(custom);
+  closeCardEditor();
+  rebuildSection(modId);
+  loadModCards();
+}
+function deleteCard(){
+  if(!editingCard||editingCard.isNew)return;
+  const {modId,cardIdx}=editingCard;
+  const mod=MODULES.find(m=>m.id===modId);
+  const baseLen=mod.cards.length;
+  if(cardIdx>=baseLen){
+    const custom=getCustomCards();
+    if(custom[modId])custom[modId].splice(cardIdx-baseLen,1);
+    saveCustomCards(custom);
+  }
+  closeCardEditor();
+  rebuildSection(modId);
+  loadModCards();
+}
+function closeCardEditor(){ document.getElementById('card-editor').classList.remove('open'); editingCard=null; }
+
+// ═══════════════ BRIEF PAGE ════════════════
+function openBrief(modId){
+  const mod=MODULES.find(m=>m.id===modId);
+  briefModId=modId;
+  document.getElementById('bp-icon').textContent=mod.icon;
+  document.getElementById('bp-title').textContent=mod.title;
+  document.getElementById('bp-tag').textContent=mod.tag;
+  document.getElementById('bp-tag').style.color=mod.color;
+  document.getElementById('bp-intro-box').style.borderLeftColor=mod.color;
+  document.getElementById('bp-intro-text').innerHTML=mod.desc;
+  // load saved brief
+  const briefs=getBriefs();
+  const ta=document.getElementById('bp-explain-ta');
+  ta.value=briefs[modId]||'';
+  ta.readOnly=!isOwner;
+  document.getElementById('bp-admin-only').style.display=isOwner?'flex':'none';
+  const _dot=document.getElementById('api-key-status-dot');
+  if(_dot)_dot.style.background=getApiKey()?'#39ff88':'#44445a';
+  // clear result
+  const res=document.getElementById('bp-result');
+  res.classList.remove('show');res.innerHTML='';
+  // populate cards
+  renderBriefCards(modId);
+  document.getElementById('brief-page').classList.add('open');
+}
+function openAdminFromBrief(){
+  const ta=document.getElementById('bp-explain-ta');
+  ta.readOnly=false;
+  ta.focus();
+}
+function closeBrief(){
+  // save brief if owner
+  if(isOwner && briefModId){
+    const ta=document.getElementById('bp-explain-ta');
+    const briefs=getBriefs();
+    briefs[briefModId]=ta.value;
+    saveBriefs(briefs);
+  }
+  document.getElementById('brief-page').classList.remove('open');
+  briefModId=null;
+}
+function renderBriefCards(modId){
+  const grid=document.getElementById('bp-cards-grid');
+  const cards=getAllCards(modId);
+  const mod=MODULES.find(m=>m.id===modId);
+  grid.innerHTML=cards.map((c,i)=>{
+    const done=c.tasks.filter((_,ti)=>isDone(modId,i,ti)).length;
+    const pct=c.tasks.length?Math.round(done/c.tasks.length*100):0;
+    return `<div class="bp-card-pill" style="border-left-color:${mod.color}" onclick="closeBrief();setTimeout(()=>document.getElementById('${modId}').scrollIntoView({behavior:'smooth'}),400)">
+      <div class="bp-card-pill-title">${c.icon||'📋'} ${c.title}</div>
+      <div class="bp-card-pill-meta">${c.tasks.length} tasks · ${c.type}</div>
+      <div class="bp-card-pill-pct" style="color:${mod.color}">${pct}% done</div>
+    </div>`;
+  }).join('');
+}
+
+// AI PARSE BRIEF (uses Anthropic API)
+// ── API KEY MANAGEMENT ──────────────────────────────────────────────────────
+function getApiKey(){ return localStorage.getItem('ph_api_key')||''; }
+function saveApiKey(k){ localStorage.setItem('ph_api_key',k.trim()); }
+
+function showApiKeyPrompt(onSave){
+  // Remove existing
+  const old=document.getElementById('api-key-modal');
+  if(old)old.remove();
+
+  const modal=document.createElement('div');
+  modal.id='api-key-modal';
+  modal.style.cssText=`position:fixed;inset:0;background:rgba(5,5,7,.95);backdrop-filter:blur(20px);z-index:6000;display:flex;align-items:center;justify-content:center;`;
+  modal.innerHTML=`
+    <div style="background:#0a0a10;border:1px solid #222234;border-radius:16px;padding:28px;width:380px;max-width:90vw;">
+      <div style="font-family:var(--display);font-size:22px;letter-spacing:2px;margin-bottom:4px;">CLAUDE API KEY</div>
+      <div style="font-family:var(--mono);font-size:9px;color:#44445a;margin-bottom:20px;line-height:1.6;">
+        Get your key from <span style="color:#00e5ff">console.anthropic.com</span><br>
+        Stored locally on your device only. Never sent anywhere except Anthropic.
+      </div>
+      <div style="font-family:var(--mono);font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:#44445a;margin-bottom:6px;">API Key</div>
+      <input id="api-key-input" type="password"
+        placeholder="sk-ant-api03-..."
+        value="${getApiKey()}"
+        style="width:100%;background:#0f0f16;border:1px solid #222234;border-radius:8px;padding:10px 12px;font-family:var(--mono);font-size:11px;color:#f0f0f8;outline:none;margin-bottom:6px;letter-spacing:1px;"
+      >
+      <div style="font-family:var(--mono);font-size:8px;color:#44445a;margin-bottom:18px;">
+        Key starts with <span style="color:#8888aa">sk-ant-</span>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button onclick="
+          const k=document.getElementById('api-key-input').value.trim();
+          if(!k){document.getElementById('api-key-input').style.borderColor='#ff4444';return;}
+          saveApiKey(k);
+          document.getElementById('api-key-modal').remove();
+          ${onSave?'parseBrief();':''}
+        " style="flex:1;padding:10px;border-radius:8px;background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.25);color:#00e5ff;font-family:var(--display);font-size:16px;letter-spacing:2px;cursor:pointer;">
+          SAVE & USE
+        </button>
+        <button onclick="document.getElementById('api-key-modal').remove();"
+          style="padding:10px 14px;border-radius:8px;border:1px solid #222234;background:transparent;color:#44445a;font-family:var(--mono);font-size:9px;cursor:pointer;">
+          CANCEL
+        </button>
+      </div>
+      ${getApiKey()?`<button onclick="saveApiKey('');document.getElementById('api-key-modal').remove();showToast('API key cleared');"
+        style="width:100%;margin-top:8px;padding:8px;border-radius:8px;border:1px solid rgba(255,68,68,.2);background:rgba(255,68,68,.07);color:#ff4444;font-family:var(--mono);font-size:8px;cursor:pointer;letter-spacing:.5px;">
+        CLEAR KEY
+      </button>`:''}
+    </div>`;
+  document.body.appendChild(modal);
+  setTimeout(()=>document.getElementById('api-key-input')?.focus(),100);
+}
+
+async function parseBrief(){
+  const key=getApiKey();
+  if(!key){ showApiKeyPrompt(true); return; }
+
+  const ta=document.getElementById('bp-explain-ta');
+  const text=ta.value.trim();
+  if(!text){showToast('Write your explanation first');return;}
+
+  const btn=document.getElementById('bp-parse-btn');
+  const icon=document.getElementById('bp-parse-icon');
+  btn.style.opacity='0.6';btn.style.pointerEvents='none';
+  icon.style.animation='spin 1s linear infinite';
+  icon.textContent='⟳';
+
+  const res=document.getElementById('bp-result');
+  res.style.display='block';
+  res.innerHTML=`<div style="font-family:var(--mono);font-size:9px;color:#44445a;padding:14px;text-align:center;letter-spacing:2px;">
+    <span style="animation:spin 1s linear infinite;display:inline-block;margin-right:8px;">⟳</span> CLAUDE IS THINKING...
+  </div>`;
+
+  const mod=MODULES.find(m=>m.id===briefModId);
+  const existingTasks=getAllCards(briefModId).flatMap(c=>c.tasks||[]).slice(0,15);
+
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'x-api-key':key,
+        'anthropic-version':'2023-06-01',
+        'anthropic-dangerous-direct-browser-access':'true'
+      },
+      body:JSON.stringify({
+        model:'claude-sonnet-4-5-20251001',
+        max_tokens:1024,
+        messages:[{
+          role:'user',
+          content:`You are a technical project manager breaking down a module brief into a specific build checklist.
+
+Module: ${mod.title}
+Module description: ${mod.desc}
+${existingTasks.length?`Tasks already in this module (don't repeat these): ${existingTasks.join(', ')}`:''}
+
+The builder explains what this module should do:
+"${text}"
+
+Generate 8-14 specific, actionable build tasks based on this description.
+Each task = one concrete thing to build, design, or implement.
+Be specific to what they described — not generic.
+Return ONLY a JSON array of strings. No markdown, no explanation, no backticks.
+Example: ["Build PIN login screen with numpad","Store session in localStorage","Add role-based route guards"]`
+        }]
+      })
+    });
+
+    if(resp.status===401){
+      res.style.display='none';
+      btn.style.opacity='1';btn.style.pointerEvents='auto';
+      icon.style.animation='';icon.textContent='✦';
+      showApiKeyPrompt(false);
+      showToast('Invalid API key — please check it');
+      return;
+    }
+
+    const data=await resp.json();
+    if(data.error){throw new Error(data.error.message||'API error');}
+
+    const raw=data.content[0].text.trim().replace(/```json|```/g,'').trim();
+    let tasks=[];
+    try{ tasks=JSON.parse(raw); }
+    catch{
+      // fallback: parse line by line
+      tasks=raw.split('\n')
+        .map(l=>l.replace(/^[-*"\d.]+\s*/,'').replace(/[",]+$/,'').trim())
+        .filter(l=>l.length>5&&l.length<120)
+        .slice(0,14);
+    }
+    renderParsedTasks(tasks);
+
+  }catch(e){
+    res.innerHTML=`<div style="font-family:var(--mono);font-size:10px;color:var(--c4);padding:12px;line-height:1.6;">
+      Error: ${e.message||'Connection failed'}<br>
+      <span style="color:#44445a;font-size:8.5px;">Check your API key in Settings → API Key</span>
+    </div>`;
+  }
+  btn.style.opacity='1';btn.style.pointerEvents='auto';
+  icon.style.animation='';icon.textContent='✦';
+}
+function renderParsedTasks(tasks){
+  const res=document.getElementById('bp-result');
+  res.innerHTML=`
+    <div style="font-size:8.5px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:10px;">AI-Generated Checklist — Click + to add to a card</div>
+    ${tasks.map((t,i)=>`
+      <div class="bp-rt">
+        <div class="bp-rt-n">${i+1}</div>
+        <div class="bp-rt-t">${t}</div>
+        <button class="bp-rt-add" id="bpa_${i}" onclick="addParsedTask('${t.replace(/'/g,"\\'")}',${i})" title="Add to module">+</button>
+      </div>`).join('')}
+    <div style="margin-top:10px;font-size:9px;color:var(--text3);font-style:italic;">Tip: Click + to add any task to the first card in this module, then rearrange in Admin → Edit Cards.</div>`;
+  res.style.display='block';
+}
+function addParsedTask(text,idx){
+  if(!briefModId||!isOwner){alert('Admin only.');return;}
+  const mod=MODULES.find(m=>m.id===briefModId);
+  if(mod.cards.length>0){
+    mod.cards[0].tasks.push(text);
+    rebuildSection(briefModId);
+  }
+  const btn=document.getElementById('bpa_'+idx);
+  if(btn){btn.textContent='✓';btn.classList.add('added');btn.disabled=true;}
+}
+
+// ═══════════════ BUILD RENDER ════════════════
+function build(){
+  const wrap=document.getElementById('modules-wrap');
+  const sbRows=document.getElementById('sb-rows');
+  const chips=document.getElementById('hero-chips');
+  MODULES.forEach((mod)=>{
+    const chip=document.createElement('a');
+    chip.className='hero-chip';
+    chip.href='#'+mod.id;
+    chip.style.cssText=`color:${mod.color};border-color:${mod.color}35;background:${mod.color}08;`;
+    chip.textContent=mod.icon+' '+mod.title;
+    chip.onclick=()=>setActiveNavById(mod.id);
+    chips.appendChild(chip);
+    const sbr=document.createElement('div');sbr.className='sb-row';
+    sbr.innerHTML=`<div class="sb-name"><div class="sb-d" style="background:${mod.color}"></div>${mod.title}</div><div class="sb-tr"><div class="sb-tf" id="sbf${mod.id}" style="background:${mod.color};width:0%"></div></div><div class="sb-p" id="sbp${mod.id}">0%</div>`;
+    sbRows.appendChild(sbr);
+    wrap.appendChild(buildSection(mod));
+  });
+  updateAll();
+  buildMissionControl();
+}
+
+function buildSection(mod){
+  const sec=document.createElement('section');
+  sec.className='ms';sec.id=mod.id;
+  const glow=document.createElement('div');glow.className='ms-glow';glow.style.background=mod.color;
+  sec.appendChild(glow);
+  const sh=document.createElement('div');sh.className='sh';
+  sh.innerHTML=`
+    <div class="sh-num">${mod.num}</div>
+    <div class="sh-icon" style="background:${mod.color}15;border-color:${mod.color}30;color:${mod.color}">${mod.icon}</div>
+    <div class="sh-text">
+      <div class="sh-tag" style="color:${mod.color}">${mod.tag}</div>
+      <div class="sh-title" style="color:${mod.color}">${mod.title}</div>
+      <div class="sh-desc">${mod.desc}</div>
+    </div>
+    <div class="sh-meta">
+      <div class="sh-actions">
+        <button class="sh-brief-btn" onclick="openBrief('${mod.id}')">📋 Brief</button>
+      </div>
+      <div class="pring" id="pr${mod.id}">
+        <svg width="54" height="54" viewBox="0 0 54 54">
+          <circle class="pring-bg" cx="27" cy="27" r="22"/>
+          <circle class="pring-fill" id="prf${mod.id}" cx="27" cy="27" r="22"
+            stroke="${mod.color}" stroke-dasharray="138.2" stroke-dashoffset="138.2"/>
+        </svg>
+        <div class="pring-num" id="prn${mod.id}" style="color:${mod.color}">0%</div>
+      </div>
+      <div class="sh-counts">
+        <div class="sh-count-n" id="shn${mod.id}" style="color:${mod.color}">0</div>
+        <div class="sh-count-l">tasks done</div>
+      </div>
+    </div>`;
+  sec.appendChild(sh);
+  const rl=document.createElement('div');rl.className='rl';rl.textContent='Build checklist';
+  sec.appendChild(rl);
+  const cg=document.createElement('div');cg.className='cg';cg.id='cg_'+mod.id;
+  getAllCards(mod.id).forEach((card,ci)=>cg.appendChild(buildCard(mod,card,ci)));
+  sec.appendChild(cg);
+  if(mod.connections&&mod.connections.length){
+    const conns=document.createElement('div');conns.className='conns';
+    mod.connections.forEach(c=>{
+      const isOut=c.startsWith('→');
+      const ch=document.createElement('div');ch.className='conn';
+      ch.innerHTML=`<span style="color:${isOut?mod.color:'var(--text3)'}">${isOut?'→':'←'}</span> ${c.replace(/^[→←] /,'')}`;
+      conns.appendChild(ch);
+    });
+    sec.appendChild(conns);
+  }
+  return sec;
+}
+
+function rebuildSection(modId){
+  const mod=MODULES.find(m=>m.id===modId);
+  const old=document.getElementById(modId);
+  if(old){old.replaceWith(buildSection(mod));}
+  updateAll();
+}
+
+function buildCard(mod, card, ci){
+  const el=document.createElement('div');el.className='card';
+  const col=mod.color;
+  el.style.setProperty('--hc',col+'55');
+  el.style.setProperty('--hg',col+'14');
+  el.style.setProperty('--rc',col+'12');
+  el.style.setProperty('--rb',col+'28');
+  const typeColors={'SCREEN':col,'DATA MODEL':'#f5c842','ACTION':'#39ff88','RULE':'#ff7a6a','ALERT':'#ff4444','INTEGRATION':'#00e5ff','INFRA':'#778899'};
+  const tc=typeColors[card.type]||col;
+  const accent=document.createElement('div');accent.className='card-accent';
+  accent.style.background=`linear-gradient(180deg,${col},${col}44)`;
+  el.appendChild(accent);
+  const head=document.createElement('div');head.className='card-head';
+  head.innerHTML=`
+    <div class="ci-wrap" style="background:${col}12;border-color:${col}28;color:${col}">${card.icon||'📋'}</div>
+    <div class="ct-wrap">
+      <div class="ctitle">${card.title}</div>
+      <span class="ctype" style="color:${tc};border-color:${tc}28;background:${tc}10">${card.type}</span>
+      ${card.phase?`<span class="ph-badge" style="margin-left:4px">${card.phase}</span>`:''}
+    </div>
+    <div class="cprog">
+      <div class="cpct" id="cpct_${mod.id}_${ci}" style="color:${col}">0%</div>
+      <div class="cbar"><div class="cbarf" id="cbarf_${mod.id}_${ci}" style="background:${col};width:0%"></div></div>
+    </div>`;
+  el.appendChild(head);
+  // assigns
+  const assigns=getAssigns();
+  const deps=getDeps();
+  const assignKey=cardAssignKey(mod.id,ci);
+  const members=getMembers();
+  const cardAssignee=assigns[assignKey]?members.find(m=>m.id===assigns[assignKey]):null;
+  if(cardAssignee){
+    const arow=document.createElement('div');arow.className='card-assigns';
+    arow.innerHTML=`<div class="assign-chip"><div class="assign-av" style="background:${cardAssignee.color}22;color:${cardAssignee.color}">${cardAssignee.initials}</div><span class="assign-name">${cardAssignee.name}</span></div>`;
+    el.appendChild(arow);
+  }
+  // dep
+  const depKey=deps[assignKey];
+  if(depKey){
+    const [depMod,depCi]=depKey.split('_');
+    const depCards=getAllCards(depMod);
+    const depCard=depCards[parseInt(depCi)];
+    if(depCard){
+      const drow=document.createElement('div');drow.className='dep-row';
+      drow.innerHTML=`<div class="dep-chip">⬆ Depends on: ${depCard.title}</div>`;
+      el.appendChild(drow);
+    }
+  }
+  // body
+  const body=document.createElement('div');body.className='card-body';
+  const tasks=card.tasks||[];
+  const taskAssigns=card.taskAssigns||[];
+  tasks.forEach((task,ti)=>{
+    const done=isDone(mod.id,ci,ti);
+    const ta=taskAssigns[ti]||{};
+    const assignedMember=ta.assignee?members.find(m=>m.id===ta.assignee):null;
+    const row=document.createElement('div');row.className='ti'+(done?' on':'');
+    row.innerHTML=`
+      <div class="tck${done?' on':''}" style="${done?`background:${col};border-color:${col}`:''}"></div>
+      ${assignedMember?`<div class="task-av" style="background:${assignedMember.color}22;color:${assignedMember.color}" title="${assignedMember.name}">${assignedMember.initials}</div>`:''}
+      <div class="tt">${task}</div>`;
+    row.addEventListener('click',(e)=>{
+      toggleDone(mod.id,ci,ti);
+      const now=isDone(mod.id,ci,ti);
+      row.classList.toggle('on',now);
+      const ck=row.querySelector('.tck');
+      ck.classList.toggle('on',now);
+      if(now){
+        ck.style.background=col;ck.style.borderColor=col;
+        incDoneToday();
+        creditCurrentMember(mod.id);
+        showXpPop(e.clientX-20,e.clientY-10,10);
+      }else{ck.style.background='';ck.style.borderColor='';}
+      updateAll();
+    });
+    body.appendChild(row);
+  });
+  el.appendChild(body);
+  const foot=document.createElement('div');foot.className='card-foot';
+  foot.innerHTML=`<span class="cf-stat" id="cstat_${mod.id}_${ci}">0 / ${tasks.length} tasks</span>
+    <button class="card-edit-btn" onclick="openCardEditor('${mod.id}',${ci})">✏</button>`;
+  el.appendChild(foot);
+  return el;
+}
+
+
+// ═══════════════ GAMIFICATION ═══════════════
+const LEVELS = [
+  {min:0,   label:'PLANNING',    next:10},
+  {min:10,  label:'BLUEPRINTING',next:25},
+  {min:25,  label:'BUILDING',    next:50},
+  {min:50,  label:'SHIPPING',    next:75},
+  {min:75,  label:'POLISHING',   next:90},
+  {min:90,  label:'LAUNCHING',   next:100},
+  {min:100, label:'SHIPPED 🚀',  next:null},
+];
+
+const ACHIEVEMENTS = [
+  {id:'first_blood', icon:'🩸', name:'FIRST BLOOD',    desc:'Complete your first task',       condition:d=>d>=1,             color:'#ff4444'},
+  {id:'on_fire',     icon:'🔥', name:'ON FIRE',        desc:'Complete 10 tasks',               condition:d=>d>=10,            color:'#ff7a1a'},
+  {id:'century',     icon:'💯', name:'CENTURY',        desc:'Complete 100 tasks',              condition:d=>d>=100,           color:'#f5c842'},
+  {id:'module_1',    icon:'💰', name:'MONEY MOVES',    desc:'Finish Finance Engine',           condition:(d,p)=>p['m1']>=100, color:'#f5c842'},
+  {id:'module_2',    icon:'✅', name:'TASK MASTER',    desc:'Finish Task Engine',              condition:(d,p)=>p['m2']>=100, color:'#4d9eff'},
+  {id:'module_3',    icon:'💪', name:'HEALTH FREAK',   desc:'Finish Health Engine',            condition:(d,p)=>p['m3']>=100, color:'#39ff88'},
+  {id:'module_4',    icon:'📷', name:'EYES OPEN',      desc:'Finish CCTV Engine',              condition:(d,p)=>p['m4']>=100, color:'#ff4444'},
+  {id:'module_5',    icon:'🌐', name:'CONNECTED',      desc:'Finish Environment OS',           condition:(d,p)=>p['m5']>=100, color:'#00e5ff'},
+  {id:'module_6',    icon:'💡', name:'LET THERE BE LIGHT',desc:'Finish LED System',           condition:(d,p)=>p['m6']>=100, color:'#b06aff'},
+  {id:'module_7',    icon:'🎭', name:'MODE SWITCH',    desc:'Finish Modes Engine',             condition:(d,p)=>p['m7']>=100, color:'#ff7a1a'},
+  {id:'module_8',    icon:'⚙️', name:'CORE COMPLETE',  desc:'Finish Core Engine',              condition:(d,p)=>p['m8']>=100, color:'#778899'},
+  {id:'halfway',     icon:'🏁', name:'HALFWAY THERE',  desc:'Reach 50% overall progress',     condition:(d,p,g)=>g>=50,      color:'#00e5ff'},
+  {id:'shipped',     icon:'🚀', name:'SHIPPED!',        desc:'Complete the entire blueprint',  condition:(d,p,g)=>g>=100,     color:'#39ff88'},
+];
+
+function getUnlocked(){ try{return JSON.parse(localStorage.getItem('ph_badges'))||[];}catch{return[];}}
+function setUnlocked(a){ localStorage.setItem('ph_badges',JSON.stringify(a));}
+function getDoneToday(){ 
+  const key='ph_today_'+new Date().toDateString();
+  return parseInt(localStorage.getItem(key)||'0');
+}
+function incDoneToday(){
+  const key='ph_today_'+new Date().toDateString();
+  const n=(parseInt(localStorage.getItem(key)||'0'))+1;
+  localStorage.setItem(key,n);
+  return n;
+}
+function getStreak(){
+  const today=new Date().toDateString();
+  const last=localStorage.getItem('ph_last_active');
+  const streak=parseInt(localStorage.getItem('ph_streak')||'0');
+  if(last===today) return streak;
+  const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);
+  if(last===yesterday.toDateString()){
+    const ns=streak+1;
+    localStorage.setItem('ph_streak',ns);
+    localStorage.setItem('ph_last_active',today);
+    return ns;
+  }
+  localStorage.setItem('ph_streak','1');
+  localStorage.setItem('ph_last_active',today);
+  return 1;
+}
+
+function calcXP(totalDone){ return totalDone * 10; }
+
+function getLevel(pct){
+  for(let i=LEVELS.length-1;i>=0;i--){
+    if(pct>=LEVELS[i].min) return LEVELS[i];
+  }
+  return LEVELS[0];
+}
+
+function buildMissionControl(){
+  buildGauges();
+  buildBadges();
+  drawRadar([0,0,0,0,0,0,0,0]);
+}
+
+function buildGauges(){
+  const wrap=document.getElementById('mc-gauges');
+  if(!wrap)return;
+  wrap.innerHTML='';
+  MODULES.forEach((mod,i)=>{
+    const card=document.createElement('div');
+    card.className='gauge-card';
+    card.id='gauge_'+mod.id;
+    card.style.setProperty('--gc',mod.color+'80');
+    card.style.setProperty('--gg',mod.color+'20');
+    card.style.setProperty('--gt',mod.color+'15');
+    const circ=2*Math.PI*36; // r=36
+    card.innerHTML=`
+      <div class="gauge-svg-wrap">
+        <svg width="90" height="90" viewBox="0 0 90 90">
+          <circle class="gauge-bg" cx="45" cy="45" r="36"/>
+          <circle class="gauge-fill" id="gf_${mod.id}" cx="45" cy="45" r="36"
+            stroke="${mod.color}"
+            stroke-dasharray="${circ}"
+            stroke-dashoffset="${circ}"/>
+        </svg>
+        <div class="gauge-center">
+          <div class="gauge-icon-big">${mod.icon}</div>
+          <div class="gauge-pct" id="gp_${mod.id}" style="color:${mod.color}">0%</div>
+        </div>
+      </div>
+      <div class="gauge-title" style="color:${mod.color}">${mod.title.replace(' Engine','').replace(' OS','')}</div>
+      <div class="gauge-sub" id="gs_${mod.id}">0 / 0 tasks</div>
+      <div class="gauge-pips" id="gpips_${mod.id}">
+        <div class="gauge-pip" style="--gc:${mod.color}"></div>
+        <div class="gauge-pip" style="--gc:${mod.color}"></div>
+        <div class="gauge-pip" style="--gc:${mod.color}"></div>
+        <div class="gauge-pip" style="--gc:${mod.color}"></div>
+        <div class="gauge-pip" style="--gc:${mod.color}"></div>
+      </div>`;
+    card.addEventListener('click',()=>{
+      document.getElementById(mod.id).scrollIntoView({behavior:'smooth'});
+      setActiveNavById(mod.id);
+    });
+    wrap.appendChild(card);
+  });
+}
+
+function buildBadges(){
+  const grid=document.getElementById('mc-badges-grid');
+  if(!grid)return;
+  const unlocked=getUnlocked();
+  grid.innerHTML=ACHIEVEMENTS.map(b=>`
+    <div class="badge-card ${unlocked.includes(b.id)?'unlocked':'locked'}"
+      style="${unlocked.includes(b.id)?`--bc:${b.color}40;border-color:${b.color}40;box-shadow:0 0 12px ${b.color}18`:''}">
+      <div class="badge-icon">${b.icon}</div>
+      <div class="badge-info">
+        <div class="badge-name" style="${unlocked.includes(b.id)?`color:${b.color}`:'color:var(--t3)'}">${b.name}</div>
+        <div class="badge-desc">${b.desc}</div>
+      </div>
+    </div>`).join('');
+}
+
+function drawRadar(pcts){
+  const canvas=document.getElementById('radar-canvas');
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  const W=260,H=260,cx=130,cy=130,R=90;
+  ctx.clearRect(0,0,W,H);
+  const N=8;
+  const angles=Array.from({length:N},(_,i)=>(i/N)*Math.PI*2 - Math.PI/2);
+  const colors=MODULES.map(m=>m.color);
+
+  // Grid rings
+  for(let r=1;r<=5;r++){
+    ctx.beginPath();
+    angles.forEach((a,i)=>{
+      const x=cx+Math.cos(a)*(R*r/5);
+      const y=cy+Math.sin(a)*(R*r/5);
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    });
+    ctx.closePath();
+    ctx.strokeStyle=r===5?'rgba(255,255,255,0.08)':'rgba(255,255,255,0.04)';
+    ctx.lineWidth=1;
+    ctx.stroke();
+  }
+
+  // Spokes
+  angles.forEach(a=>{
+    ctx.beginPath();
+    ctx.moveTo(cx,cy);
+    ctx.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);
+    ctx.strokeStyle='rgba(255,255,255,0.05)';
+    ctx.lineWidth=1;
+    ctx.stroke();
+  });
+
+  // Data polygon
+  const gradient=ctx.createLinearGradient(cx-R,cy-R,cx+R,cy+R);
+  gradient.addColorStop(0,'rgba(0,229,255,0.3)');
+  gradient.addColorStop(0.5,'rgba(57,255,136,0.2)');
+  gradient.addColorStop(1,'rgba(77,158,255,0.3)');
+  ctx.beginPath();
+  angles.forEach((a,i)=>{
+    const v=(pcts[i]||0)/100;
+    const x=cx+Math.cos(a)*R*v;
+    const y=cy+Math.sin(a)*R*v;
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });
+  ctx.closePath();
+  ctx.fillStyle=gradient;
+  ctx.fill();
+  ctx.strokeStyle='rgba(0,229,255,0.6)';
+  ctx.lineWidth=1.5;
+  ctx.stroke();
+
+  // Data points
+  angles.forEach((a,i)=>{
+    const v=(pcts[i]||0)/100;
+    if(v===0)return;
+    const x=cx+Math.cos(a)*R*v;
+    const y=cy+Math.sin(a)*R*v;
+    ctx.beginPath();
+    ctx.arc(x,y,3,0,Math.PI*2);
+    ctx.fillStyle=colors[i]||'#fff';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(x,y,5,0,Math.PI*2);
+    ctx.strokeStyle=(colors[i]||'#fff')+'60';
+    ctx.lineWidth=1;
+    ctx.stroke();
+  });
+
+  // Labels
+  ctx.font='bold 8px "DM Mono"';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  const icons=['💰','✅','❤️','📷','🌐','💡','🎭','⚙️'];
+  angles.forEach((a,i)=>{
+    const x=cx+Math.cos(a)*(R+16);
+    const y=cy+Math.sin(a)*(R+16);
+    ctx.font='12px serif';
+    ctx.fillText(icons[i],x,y);
+  });
+}
+
+function showXpPop(x,y,amount){
+  const el=document.createElement('div');
+  el.className='xp-pop';
+  el.textContent='+'+amount+' XP';
+  el.style.left=x+'px';
+  el.style.top=y+'px';
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),1300);
+}
+
+function showAchievementToast(badge){
+  let toast=document.getElementById('ach-toast');
+  if(!toast){
+    toast=document.createElement('div');
+    toast.id='ach-toast';
+    toast.className='achievement-toast';
+    toast.innerHTML=`<div class="at-icon" id="at-icon"></div>
+      <div class="at-text">
+        <div class="at-label">🏆 ACHIEVEMENT UNLOCKED</div>
+        <div class="at-name" id="at-name"></div>
+        <div class="at-desc" id="at-desc"></div>
+      </div>`;
+    document.body.appendChild(toast);
+  }
+  toast.style.borderColor=badge.color+'60';
+  toast.style.boxShadow=`0 8px 32px rgba(0,0,0,.6),0 0 20px ${badge.color}20`;
+  document.getElementById('at-icon').textContent=badge.icon;
+  document.getElementById('at-name').textContent=badge.name;
+  document.getElementById('at-name').style.color=badge.color;
+  document.getElementById('at-desc').textContent=badge.desc;
+  toast.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t=setTimeout(()=>toast.classList.remove('show'),3500);
+}
+
+function checkAchievements(totalDone, modPcts, globalPct){
+  const unlocked=getUnlocked();
+  let newUnlock=false;
+  ACHIEVEMENTS.forEach(b=>{
+    if(unlocked.includes(b.id))return;
+    if(b.condition(totalDone,modPcts,globalPct)){
+      unlocked.push(b.id);
+      newUnlock=true;
+      setTimeout(()=>showAchievementToast(b),300);
+    }
+  });
+  if(newUnlock){setUnlocked(unlocked);buildBadges();}
+}
+
+function updateMissionControl(totalDone, totalTasks, modStats, globalPct){
+  // XP
+  const xp=calcXP(totalDone);
+  const xpEl=document.getElementById('mc-xp');
+  if(xpEl)xpEl.textContent=xp.toLocaleString();
+
+  // Done today
+  const dtEl=document.getElementById('mc-done-today');
+  if(dtEl)dtEl.textContent=getDoneToday();
+
+  // Streak
+  const strEl=document.getElementById('mc-streak');
+  if(strEl)strEl.textContent=getStreak();
+
+  // Badges count
+  const bcEl=document.getElementById('mc-badges-count');
+  if(bcEl)bcEl.textContent=getUnlocked().length;
+
+  // Overall bar
+  const fill=document.getElementById('mc-overall-fill');
+  const pctEl=document.getElementById('mc-overall-pct');
+  if(fill)fill.style.width=globalPct+'%';
+  if(pctEl)pctEl.textContent=globalPct+'%';
+
+  // Level
+  const lv=getLevel(globalPct);
+  const lvEl=document.getElementById('mc-level-lbl');
+  const lvNext=document.getElementById('mc-level-next');
+  if(lvEl)lvEl.textContent='LEVEL '+(LEVELS.indexOf(lv)+1)+' — '+lv.label;
+  if(lvNext)lvNext.textContent=lv.next!=null?`Next: ${lv.next}% complete`:'COMPLETE 🚀';
+
+  // Gauges
+  const pcts=[];
+  MODULES.forEach((mod,i)=>{
+    const s=modStats[mod.id]||{done:0,total:0};
+    const pct=s.total?Math.round(s.done/s.total*100):0;
+    pcts.push(pct);
+    // circle
+    const circ=2*Math.PI*36;
+    const gf=document.getElementById('gf_'+mod.id);
+    const gp=document.getElementById('gp_'+mod.id);
+    const gs=document.getElementById('gs_'+mod.id);
+    const gpips=document.getElementById('gpips_'+mod.id);
+    if(gf){gf.style.strokeDashoffset=circ-(circ*pct/100);}
+    if(gp)gp.textContent=pct+'%';
+    if(gs)gs.textContent=`${s.done} / ${s.total} tasks`;
+    // pips (each pip = 20%)
+    if(gpips){
+      const pips=gpips.querySelectorAll('.gauge-pip');
+      pips.forEach((pip,pi)=>{
+        const lit=pct>=(pi+1)*20;
+        pip.classList.toggle('lit',lit);
+        pip.style.background=lit?mod.color:'var(--b2)';
+      });
+    }
+  });
+
+  // Radar
+  drawRadar(pcts);
+
+  // Check achievements
+  const modPcts={};
+  MODULES.forEach(m=>modPcts[m.id]=pcts[MODULES.indexOf(m)]);
+  checkAchievements(totalDone,modPcts,globalPct);
+  // Squad
+  setSquadTotals(totalTasks);
+  buildSquadFighters();
+}
+
+// ═══════════════ PROGRESS UPDATE ════════════════
+function updateAll(){
+  let gT=0,gD=0;
+  MODULES.forEach(mod=>{
+    const cards=getAllCards(mod.id);
+    let mT=0,mD=0;
+    cards.forEach((card,ci)=>{
+      const tasks=card.tasks||[];
+      let cd=tasks.filter((_,ti)=>isDone(mod.id,ci,ti)).length;
+      const ct=tasks.length;
+      const pct=ct?Math.round(cd/ct*100):0;
+      const cpct=document.getElementById(`cpct_${mod.id}_${ci}`);
+      const cbarf=document.getElementById(`cbarf_${mod.id}_${ci}`);
+      const cstat=document.getElementById(`cstat_${mod.id}_${ci}`);
+      if(cpct)cpct.textContent=pct+'%';
+      if(cbarf)cbarf.style.width=pct+'%';
+      if(cstat)cstat.textContent=`${cd} / ${ct} tasks`;
+      mD+=cd;mT+=ct;
+    });
+    const mp=mT?Math.round(mD/mT*100):0;
+    const prf=document.getElementById('prf'+mod.id);
+    const prn=document.getElementById('prn'+mod.id);
+    const shn=document.getElementById('shn'+mod.id);
+    const sbf=document.getElementById('sbf'+mod.id);
+    const sbp=document.getElementById('sbp'+mod.id);
+    if(prf){const c=138.2;prf.style.strokeDashoffset=c-(c*mp/100);}
+    if(prn)prn.textContent=mp+'%';
+    if(shn)shn.textContent=mD;
+    if(sbf)sbf.style.width=mp+'%';
+    if(sbp)sbp.textContent=mp+'%';
+    // nav pill
+    const npEl=document.querySelector(`#mnav a[href="#${mod.id}"] .np-pct`);
+    if(npEl)npEl.textContent=' '+mp+'%';
+    if(!window._modStats)window._modStats={};
+    window._modStats[mod.id]={done:mD,total:mT};
+    gD+=mD;gT+=mT;
+  });
+  const _modStats=window._modStats||{};
+  const gp=gT?Math.round(gD/gT*100):0;
+  document.getElementById('gpf').style.width=gp+'%';
+  document.getElementById('gpp').textContent=gp+'%';
+  document.getElementById('h-tasks').textContent=gT;
+  document.getElementById('h-done').textContent=gD;
+  const allCards=MODULES.reduce((a,m)=>a+getAllCards(m.id).length,0);
+  if(document.getElementById('h-nodes'))document.getElementById('h-nodes').textContent=allCards;
+  // Update mission control
+  updateMissionControl(gD, gT, _modStats, gp);
+}
+
+// ═══════════════ NAV ════════════════
+function setActiveNav(el){
+  document.querySelectorAll('.np').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+}
+function setActiveNavById(id){
+  document.querySelectorAll('.np').forEach(n=>{
+    n.classList.toggle('active',n.getAttribute('href')==='#'+id);
+  });
+}
+window.addEventListener('scroll',()=>{
+  MODULES.forEach(mod=>{
+    const sec=document.getElementById(mod.id);if(!sec)return;
+    const r=sec.getBoundingClientRect();
+    if(r.top<=140&&r.bottom>140)setActiveNavById(mod.id);
+  });
+},{passive:true});
+
+// ═══════════════ EXPORT / IMPORT ════════════════
+function exportProgress(){
+  const data={};
+  MODULES.forEach(mod=>getAllCards(mod.id).forEach((c,ci)=>(c.tasks||[]).forEach((_,ti)=>{if(isDone(mod.id,ci,ti))data[sk(mod.id,ci,ti)]='1';})));
+  const blob=new Blob([JSON.stringify({meta:{exported:new Date().toISOString()},data},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='powerhub-progress.json';a.click();
+}
+function importProgress(){
+  const inp=document.createElement('input');inp.type='file';inp.accept='.json';
+  inp.onchange=e=>{
+    const f=e.target.files[0],r=new FileReader();
+    r.onload=ev=>{try{const{data}=JSON.parse(ev.target.result);Object.entries(data).forEach(([k,v])=>localStorage.setItem(k,v));updateAll();alert('Loaded ✓');}catch{alert('Invalid file.');}};
+    r.readAsText(f);
+  };inp.click();
+}
+
+// ═══════════════ INIT ════════════════
+document.addEventListener('DOMContentLoaded',()=>{
+  seedDefaultMembers();
+  build();
+
+  // ── RESTORE SESSION ──────────────────────────────
+  const savedRole=localStorage.getItem('ph_role');
+  const savedMemberId=localStorage.getItem('ph_current_member');
+  if(savedRole==='owner'){
+    isOwner=true;
+    document.body.classList.add('admin-mode');
+    document.getElementById('admin-lock').style.display='none';
+    document.getElementById('role-badge').className='admin-badge owner';
+    document.getElementById('role-badge').textContent='👑 BHUVI';
+    document.body.setAttribute('data-admin','1');
+  } else if(savedRole==='member' && savedMemberId){
+    const members=getMembers();
+    const m=members.find(x=>x.id===savedMemberId);
+    if(m){
+      currentMember=m;
+      document.getElementById('admin-lock').style.display='none';
+      document.getElementById('role-badge').className='admin-badge member';
+      document.getElementById('role-badge').innerHTML=`<span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${m.color}22;color:${m.color};font-size:8px;font-weight:700;text-align:center;line-height:14px;margin-right:3px;">${m.initials}</span>${m.name}`;
+    }
+  }
+  // if no saved session, lock screen stays visible (default)
+
+  // keyboard PIN + member code
+  document.addEventListener('keydown',e=>{
+    const lock=document.getElementById('admin-lock');
+    if(lock.style.display==='none'||lock.style.display==='')return;
+    if(lockMode==='admin'){
+      if(e.key>='0'&&e.key<='9')lkPress(e.key);
+      if(e.key==='Backspace')lkClear();
+      if(e.key==='Enter')lkSubmit();
+    }
+  });
+  setTimeout(()=>{
+    const sec=document.getElementById('m1');if(sec)sec.scrollIntoView({behavior:'auto'});
+  },100);
+});
+
+// ══════════════════════════════════════════
+// SQUAD GAMIFICATION
+// ══════════════════════════════════════════
+const SQUAD_COLORS = {
+  'bhuvi':  {color:'#ff9000', glow:'rgba(255,144,0,.18)'},
+  'aswin':  {color:'#4d9eff', glow:'rgba(77,158,255,.18)'},
+  'santosh':{color:'#39ff88', glow:'rgba(57,255,136,.18)'},
+};
+
+const TAUNTS = [
+  (leader,laggard) => `${leader} is eating your lunch, ${laggard} 👀`,
+  (leader,laggard) => `${laggard} wake up. ${leader} is lapping you.`,
+  (leader,laggard) => `${leader} already at it. ${laggard} still loading?`,
+  (leader,laggard) => `${laggard} has entered the chat (briefly).`,
+  (leader,laggard) => `Someone tell ${laggard} the sprint started.`,
+  (leader)         => `${leader} is carrying the whole squad.`,
+  (leader)         => `${leader} said "I'll do it myself."`,
+];
+
+function getSquadKey(memberId, type){ return `ph_sq_${memberId}_${type}`; }
+function getSquadDone(memberId){
+  return parseInt(localStorage.getItem(getSquadKey(memberId,'done'))||'0');
+}
+function incSquadDone(memberId){
+  const k=getSquadKey(memberId,'done');
+  const n=(parseInt(localStorage.getItem(k)||'0'))+1;
+  localStorage.setItem(k,n);
+}
+
+// Auto-seed Aswin and Santosh on first run
+function seedDefaultMembers(){
+  const members=getMembers();
+  const names=['Aswin','Santosh'];
+  const roles=['Developer','Developer'];
+  const colors=['#4d9eff','#39ff88'];
+  names.forEach((name,i)=>{
+    if(!members.find(m=>m.name.toLowerCase()===name.toLowerCase())){
+      members.push({
+        id:'default_'+name.toLowerCase(),
+        name,role:roles[i],color:colors[i],
+        initials:name.slice(0,2).toUpperCase(),
+        code:genCode(name)
+      });
+    }
+  });
+  saveMembers(members);
+}
+
+function buildSquadFighters(){
+  const members=getMembers();
+  if(!members.length) return;
+  const wrap=document.getElementById('squad-fighters');
+  if(!wrap) return;
+
+  // calc each member's done count (from their assigned tasks)
+  const fighters=members.map(m=>{
+    const done=getSquadDone(m.id);
+    const pct=_squadTotals?Math.min(100,Math.round(done/Math.max(1,_squadTotals)*100)):0;
+    return {...m, done, pct, xp:done*10};
+  });
+
+  // sort by done desc
+  fighters.sort((a,b)=>b.done-a.done);
+  const maxDone=Math.max(1,...fighters.map(f=>f.done));
+
+  wrap.innerHTML='';
+  fighters.forEach((f,i)=>{
+    const col=f.color;
+    const glow=col+'30';
+    const rankLabels=['👑 #1','#2','#3','#4'];
+    const div=document.createElement('div');
+    div.className='fighter'+(i===0?' top':'');
+    div.style.setProperty('--fc',col);
+    div.style.setProperty('--fg',glow);
+    const barPct=maxDone>0?Math.round(f.done/maxDone*100):0;
+    div.innerHTML=`
+      <div class="f-rank">${i+1}</div>
+      <div class="f-info">
+        <div class="f-name">
+          ${f.name.toUpperCase()}
+          ${i===0?'<span class="f-crown">👑</span>':''}
+        </div>
+        <div class="f-track"><div class="f-fill" style="width:${barPct}%"></div></div>
+        <div class="f-meta">
+          <span class="f-done">${f.done} tasks</span>
+          <span>${f.xp} XP</span>
+        </div>
+      </div>
+      <div class="f-score">
+        <div class="f-xp">${f.xp}</div>
+        <div class="f-xp-lbl">XP</div>
+        <div class="f-pct">${barPct}% effort</div>
+      </div>`;
+    wrap.appendChild(div);
+  });
+
+  // taunt
+  renderTaunt(fighters);
+
+  // mod battle
+  renderModBattle(fighters);
+}
+
+let _squadTotals=0;
+function setSquadTotals(t){ _squadTotals=t; }
+
+let _prevRankings=[];
+function renderTaunt(fighters){
+  const el=document.getElementById('squad-taunt'); if(!el) return;
+  if(fighters.length<2){el.style.display='none';return;}
+  el.style.display='';
+  const leader=fighters[0].name;
+  const laggard=fighters[fighters.length-1].name;
+  const pick=TAUNTS[Math.floor(Date.now()/30000)%TAUNTS.length];
+  el.textContent=pick(leader,laggard);
+
+  // check for overtake
+  const newRank=fighters.map(f=>f.id);
+  if(_prevRankings.length && JSON.stringify(newRank)!==JSON.stringify(_prevRankings)){
+    showOvertakeToast(`${newRank[0].split('_').pop().toUpperCase()} TAKES THE LEAD`);
+  }
+  _prevRankings=newRank;
+}
+
+function renderModBattle(fighters){
+  const zone=document.getElementById('mod-battle-zone'); if(!zone) return;
+  if(fighters.length<2){zone.style.display='none';return;}
+  zone.style.display='';
+  const f1=fighters[0], f2=fighters[1];
+  const rows=MODULES.map(mod=>{
+    const d1=getSquadDone(f1.id+'_mod_'+mod.id)||0;
+    const d2=getSquadDone(f2.id+'_mod_'+mod.id)||0;
+    const total=Math.max(1,d1+d2);
+    const p1=Math.round(d1/total*100);
+    const p2=100-p1;
+    return `<div class="mb-row">
+      <div class="mb-mod-name" style="color:${mod.color}">
+        <span>${mod.icon}</span>
+        <span style="font-size:11px">${mod.title.replace(' Engine','').replace(' OS','')}</span>
+      </div>
+      <div class="mb-battle-bar">
+        <div class="mb-left" style="width:${p1}%;background:${f1.color}"></div>
+        <div class="mb-right" style="width:${p2}%;background:${f2.color}"></div>
+      </div>
+      <div class="mb-names">
+        <span style="color:${f1.color}">${f1.name.toUpperCase()} ${p1}%</span>
+        <span style="color:${f2.color}">${p2}% ${f2.name.toUpperCase()}</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  zone.innerHTML=`<div class="mb-title">
+    <span style="color:${f1.color}">${f1.name.toUpperCase()}</span>
+    <span style="color:var(--t3);font-size:7px;letter-spacing:1px">VS</span>
+    <span style="color:${f2.color}">${f2.name.toUpperCase()}</span>
+  </div>
+  <div class="mb-grid">${rows}</div>`;
+}
+
+function showOvertakeToast(msg){
+  let t=document.getElementById('overtake-toast');
+  if(!t){t=document.createElement('div');t.id='overtake-toast';t.className='overtake-toast';document.body.appendChild(t);}
+  t.textContent=msg;
+  t.classList.add('show');
+  clearTimeout(t._t);
+  t._t=setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// When current member ticks a task, credit them
+function creditCurrentMember(modId){
+  if(!currentMember)return;
+  incSquadDone(currentMember.id);
+  // also track per module
+  const k=getSquadKey(currentMember.id+'_mod_'+modId,'done');
+  localStorage.setItem(k,(parseInt(localStorage.getItem(k)||'0')+1));
+}
+</script>
+</body></html>
